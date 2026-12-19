@@ -94,6 +94,7 @@
       <div class="seg seg-sm mb-4" role="tablist" aria-label="Mode">
         <button type="button" id="tA" class="on"><svg class="w-4 h-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg><span data-t="tabA">Researcher in OpenAlex</span></button>
         <button type="button" id="tN"><svg class="w-4 h-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><line x1="19" x2="19" y1="8" y2="14" /><line x1="22" x2="16" y1="11" y2="11" /></svg><span data-t="tabN">New researcher</span></button>
+        <button type="button" id="tT"><svg class="w-4 h-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" /></svg><span data-t="tabT">Describe your paper</span></button>
       </div>
 
       <!-- mode A: search -->
@@ -123,6 +124,18 @@
           <span class="text-[12px] text-mute inline-flex items-center gap-1"><svg class="w-4 h-4 text-good" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /><path d="m9 12 2 2 4-4" /></svg><span data-t="local">Computed on your device; nothing is sent anywhere.</span></span>
         </div>
       </div>
+
+      <!-- mode T: title of a paper -->
+      <div id="paneT" hidden>
+        <label for="tq" class="block text-[14px] font-semibold mb-2" data-t="t_h">Type the title of your paper, in Arabic or English</label>
+        <div class="flex flex-col sm:flex-row gap-3">
+          <textarea id="tq" rows="2" class="field h-auto py-3 px-4 resize-y min-h-[52px]" placeholder="e.g. The impact of artificial intelligence on the quality of university education" data-tp="t_ph" aria-label="Paper title"></textarea>
+          <button type="button" id="tgo" class="btn-accent shrink-0"><svg class="w-5 h-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /><path d="M20 2v4" /><path d="M22 4h-4" /><circle cx="4" cy="20" r="2" /></svg><span data-t="t_go">Recommend journals</span></button>
+        </div>
+        <div class="mt-2 text-[13px] text-mute min-h-[20px]" id="tstat"></div>
+        <div class="mt-1 h-1.5 rounded-full bg-soft2 overflow-hidden" id="tbarw" hidden><i id="tbar" class="block h-full bg-accent rounded-full transition-all" style="width:0%"></i></div>
+        <p class="mt-2 text-[12px] text-mute inline-flex items-start gap-1"><svg class="w-4 h-4 text-good shrink-0 mt-0.5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /><path d="m9 12 2 2 4-4" /></svg><span data-t="t_note">The first time, a language model (about 120 MB) is downloaded once and kept on your device. The title is processed in your browser and is not sent anywhere.</span></p>
+      </div>
     </div>
 
     <!-- profile (mode A) -->
@@ -132,14 +145,14 @@
       <div class="lg:col-span-8 min-w-0">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
           <h2 class="text-[20px] md:text-[24px] font-bold" data-t="top10">Top 10 recommended journals</h2>
-          <label class="inline-flex items-center gap-2 text-[13px] font-semibold cursor-pointer select-none"><input type="checkbox" id="samef" class="check"><span data-t="samefield">Only journals in my main field</span></label>
+          <label id="samefl" class="inline-flex items-center gap-2 text-[13px] font-semibold cursor-pointer select-none"><input type="checkbox" id="samef" class="check"><span data-t="samefield">Only journals in my main field</span></label>
         </div>
         <div id="recs" class="flex flex-col gap-4"><div class="empty" data-t="empty1">Choose a researcher to see ten journals.</div></div>
       </div>
       <aside class="lg:col-span-4 flex flex-col gap-6">
         <div class="card p-5">
           <h3 class="text-[17px] font-semibold flex items-center gap-2"><svg class="w-5 h-5 text-mute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></svg><span data-t="how_h">How to read the results</span></h3>
-          <p class="mt-3 text-[13px] leading-[22px] text-mute" data-t="how1">The model learned which journals share authors. It ranks the journals that authors with a similar publication history most often published in, and leaves out journals already in your history.</p>
+          <p id="how1" class="mt-3 text-[13px] leading-[22px] text-mute" data-t="how1">The model learned which journals share authors. It ranks the journals that authors with a similar publication history most often published in, and leaves out journals already in your history.</p>
           <p class="mt-2 text-[13px] leading-[22px] text-mute" data-t="how2">The match bar compares each journal with the first one. The four small bars show how complete the journal’s records are in OpenAlex.</p>
           <div class="mapbox aspect-square mt-4"><canvas id="rmap" role="img" aria-label="Your journals and the recommended journals on the map"></canvas></div>
           <div class="mt-3 flex flex-wrap gap-4 text-[12px] text-mute">
@@ -285,13 +298,13 @@ lead:"أداة بحثية من جامعة فلسطين الأهلية ترشّح
 by_l:"إعداد:",cta1:"ابحث عن مجلات مناسبة",cta2:"اقرأ الدراسة",f1:"مجلة في نموذج الدراسة",f2:"مجلة في النموذج الموسّع",f3:"recall@10 · أفضل 7 مرات من الأساس",
 map_h:"خريطة المجلات العلمية",map_s:"المجلات التي يتشارك باحثوها النشر تتقارب في الخريطة",
 mod_h:"نطاق نموذج الترشيح",mA:"المجلات العربية (نموذج الدراسة)",mB:"جميع المجلات · المنطقة العربية (النموذج الموسّع)",
-tabA:"باحث مسجّل في OpenAlex",tabN:"باحث جديد (اختيار يدوي)",
+tabA:"باحث مسجّل في OpenAlex",tabN:"باحث جديد (اختيار يدوي)",tabT:"صِف بحثك",t_h:"اكتب عنوان بحثك بالعربية أو بالإنجليزية",t_ph:"مثلاً: أثر الذكاء الاصطناعي في جودة التعليم الجامعي",t_go:"رشّح مجلات",t_note:"في المرة الأولى يُنزَّل نموذج لغوي (نحو 120 MB) مرة واحدة ويُحفظ على جهازك. يُعالَج العنوان داخل متصفحك ولا يُرسل إلى أي جهة.",t_dl:"جارٍ تنزيل النموذج اللغوي…",t_run:"جارٍ تحليل العنوان…",t_short:"اكتب عنواناً من ثلاث كلمات على الأقل.",t_err:"تعذّر تحميل النموذج اللغوي. تحقّق من الاتصال بالإنترنت ثم أعد المحاولة.",t_done:"رُتّبت المجلات حسب تشابه عناوين أبحاثها مع عنوانك.",empty4:"اكتب عنوان بحثك لتظهر عشر مجلات مرشّحة.",titlesim:"تشابه العنوان",
 r_h:"ابحث عن باحث في OpenAlex (بالاسم العربي أو الإنجليزي)",r_ph:"مثلاً: حجازي أو Hijazi",
 r_p:"قد يشترك أكثر من باحث في الاسم نفسه، وقد يكون للباحث الواحد أكثر من سجل، لذلك يظهر في كل صف المؤسسة وعدد الأبحاث ومعرّف OpenAlex.",
 n_h:"أضف المجلات التي نشرت فيها",n_ph:"ابحث عن مجلة بالاسم",sample:"جرّب مثالاً",clear:"مسح",local:"تُحسب الترشيحات على جهازك، ولا يُرسل أي شيء إلى أي جهة.",
 top10:"أفضل 10 مجلات مرشّحة",samefield:"المجلات التي في مجالي الرئيسي فقط",empty1:"اختر باحثاً لتظهر عشر مجلات مرشّحة.",empty2:"أضف مجلة واحدة على الأقل.",
 how_h:"كيف تقرأ النتائج؟",how1:"تعلّم النموذج أي المجلات تشترك في المؤلفين أنفسهم، ثم يرتّب المجلات التي نشر فيها غالباً باحثون لهم سجل نشر مشابه، مع استبعاد المجلات الموجودة أصلاً في سجلك.",
-how2:"يقارن شريط التطابق كل مجلة بالمجلة الأولى في القائمة. وتبيّن الأشرطة الأربعة الصغيرة مدى اكتمال سجلات المجلة في OpenAlex: المراجع، والملخص، ومعرّف ORCID، والمؤسسة.",
+how1t:"حوّل نموذج لغوي متعدد اللغات عنوانك إلى متّجه، وقارنه بمتوسط متّجهات عناوين الأبحاث المنشورة في كل مجلة. لذلك قد يجد عنوانٌ عربي مجلةً تنشر بالإنجليزية في الموضوع نفسه. هذا الترشيح مبني على الموضوع فقط، فتحقّق من نطاق المجلة وشروطها قبل الإرسال.",how2:"يقارن شريط التطابق كل مجلة بالمجلة الأولى في القائمة. وتبيّن الأشرطة الأربعة الصغيرة مدى اكتمال سجلات المجلة في OpenAlex: المراجع، والملخص، ومعرّف ORCID، والمؤسسة.",
 k1:"مجلاتك",k2:"المجلات المرشّحة",nn_h:"نصيحة",nn1:"إن لم تجد اسمك، انتقل إلى «باحث جديد» وأضف مجلة أو مجلتين نشرت فيهما. تكفي مجلة واحدة للحصول على ترشيحات مفيدة.",
 j_h:"بطاقة المجلة",j_p:"لكل مجلة: نسبة أبحاثها في OpenAlex التي تتضمن كل عنصر من البيانات الوصفية، مقارنةً بمتوسط جميع مجلات النموذج الحالي.",
 empty3:"اختر مجلة، أو اضغط على اسم أي مجلة في هذه الصفحة.",
@@ -337,7 +350,7 @@ mapready:"Each dot is a journal, coloured by its main field. Click any dot to op
 descA:"Study model: 3,793 journals that published Arabic-language works · recall@10 = 0.275.",descB:"Wider model: 41,123 journals in any language used by authors at Arab institutions · recall@10 = {B}.",
 loadingModel:"Loading the model…",arabic_share:"Share in Arabic",unknown:"institution not known",history:"Previously published in",
 match:"match",sim:"similarity",total_works:"Total works",contributors:"Contributing authors",completeness:"Metadata completeness",below:"below average",
-kpBs:"vs {P} for popularity ({X}×)",remove:"remove",fewer:"fewer",more:"more",close:"Close",theme:"Dark / light"};
+kpBs:"vs {P} for popularity ({X}×)",how1t:"A multilingual language model turns your title into a vector and compares it with the average vector of the titles each journal has published, so an Arabic title can find an English-language journal on the same topic. The match is by topic only: check the journal’s scope and rules before you submit.",t_dl:"Downloading the language model…",t_run:"Reading the title…",t_short:"Type a title of at least three words.",t_err:"Could not load the language model. Check the internet connection and try again.",t_done:"Journals are ranked by how similar the titles of their papers are to yours.",empty4:"Type the title of your paper to see ten journals.",titlesim:"title similarity",remove:"remove",fewer:"fewer",more:"more",close:"Close",theme:"Dark / light"};
 document.querySelectorAll("[data-t]").forEach(e=>{if(!(e.dataset.t in T.en))T.en[e.dataset.t]=e.textContent});
 document.querySelectorAll("[data-tp]").forEach(e=>T.en[e.dataset.tp]=e.placeholder);
 Object.assign(T.en,EN_EXTRA);
@@ -478,7 +491,7 @@ function renderRecs(recs){
       <div class="w-20 md:w-36 shrink-0 text-end" data-tip="${t("match")}: ${pct}%"><span class="text-[12px] text-mute">${t("match")} <b class="text-ink" dir="ltr">${pct}%</b></span><s class="mbar"><i style="width:${pct}%"></i></s></div>
     </div>
     <div class="mt-3 pt-3 border-t border-line flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-      ${r.near!=null?`<div class="text-[12px] md:text-[13px] text-mute min-w-0">${t("because")}: <button type="button" class="lnk font-semibold text-ink" data-card="${r.near}">${esc(J.rows[r.near].name)}</button></div>`:"<div></div>"}
+      ${r.near!=null?`<div class="text-[12px] md:text-[13px] text-mute min-w-0">${t("because")}: <button type="button" class="lnk font-semibold text-ink" data-card="${r.near}">${esc(J.rows[r.near].name)}</button></div>`:(r.cos!=null?`<div class="text-[12px] md:text-[13px] text-mute">${t("titlesim")}: <b class="text-ink" dir="ltr">${r.cos.toFixed(2)}</b></div>`:"<div></div>")}
       ${qmini(row)}
     </div></article>`}).join("");
 }
@@ -549,9 +562,31 @@ $("nchips").addEventListener("click",e=>{const b=e.target.closest("button");if(!
 $("nclear").addEventListener("click",()=>{state.n=[];runNew()});
 $("nsample").addEventListener("click",()=>{if(!J)return;state.n=[...J.rows].filter(r=>r.field==="Arts and Humanities").sort((a,b)=>b.authors-a.authors).slice(0,2).map(r=>[r.id,2]);runNew()});
 $("samef").addEventListener("change",()=>state.tab==="a"?runAuthor():runNew());
-function setTab(tb){state.tab=tb;$("tA").classList.toggle("on",tb==="a");$("tN").classList.toggle("on",tb==="n");$("paneA").hidden=tb!=="a";$("paneN").hidden=tb!=="n";
-  $("awho").hidden=tb!=="a"||!state.a;if(tb==="a")runAuthor();else runNew()}
-$("tA").addEventListener("click",()=>setTab("a"));$("tN").addEventListener("click",()=>setTab("n"));
+function setTab(tb){state.tab=tb;["a","n","t"].forEach(x=>{$("t"+x.toUpperCase()).classList.toggle("on",tb===x);$("pane"+x.toUpperCase()).hidden=tb!==x});
+  $("awho").hidden=tb!=="a"||!state.a;$("samefl").hidden=tb==="t";$("how1").textContent=t(tb==="t"?"how1t":"how1");if(tb==="a")runAuthor();else if(tb==="n")runNew();else runTitle()}
+$("tA").addEventListener("click",()=>setTab("a"));$("tN").addEventListener("click",()=>setTab("n"));$("tT").addEventListener("click",()=>setTab("t"));
+
+/* ---------- describe your paper: title embeddings (notebook 12) ---------- */
+const TV={};let EMB=null,tSeq=0;
+async function titleVecs(key){if(TV[key])return TV[key];const f=await getJSON(MODELS[key].dir+"title_vecs.json");const[n,k]=f.shape;
+  const q=new Int8Array(b64(f.b64).buffer),sc=new Float32Array(b64(f.scale_b64).buffer),cnt=new Int32Array(b64(f.n_titles_b64).buffer),V=new Float32Array(n*k);
+  for(let i=0;i<n;i++)for(let d=0;d<k;d++)V[i*k+d]=q[i*k+d]*sc[i];TV[key]={n,k,V,cnt,beta:f.beta,prefix:f.prefix,model:f.model};return TV[key]}
+function tProgress(p){if(p&&p.status==="progress"&&p.total>1e6){$("tbarw").hidden=false;$("tbar").style.width=Math.round(p.progress||0)+"%";$("tstat").textContent=t("t_dl")+" "+Math.round(p.progress||0)+"%"}}
+async function embedder(model){if(!EMB)EMB=import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2").then(m=>m.pipeline("feature-extraction",model,{dtype:"q8",progress_callback:tProgress})).catch(e=>{EMB=null;throw e});return EMB}
+async function runTitle(){
+  if(state.tab!=="t"||!J)return;const q=$("tq").value.trim();try{localStorage.setItem("sanad-title",q)}catch(e){}
+  if(!q){$("recs").innerHTML=`<div class="empty">${t("empty4")}</div>`;$("tstat").textContent="";state.map={a:[],b:[]};drawMap($("rmap"),state.map);return}
+  if(q.split(/\s+/).length<3){$("tstat").textContent=t("t_short");return}
+  const my=++tSeq;$("tstat").textContent=t("t_run");
+  try{const tv=await titleVecs(M);const ext=await embedder(tv.model);$("tbarw").hidden=true;$("tstat").textContent=t("t_run");
+    const out=await ext(tv.prefix+q,{pooling:"mean",normalize:true});if(my!==tSeq||state.tab!=="t")return;const v=out.data,k=tv.k;
+    const sc=[];for(let i=0;i<tv.n;i++){if(!tv.cnt[i])continue;let s=0;for(let d=0;d<k;d++)s+=tv.V[i*k+d]*v[d];sc.push([i,s+tv.beta*Math.log1p(tv.cnt[i]),s])}
+    sc.sort((a,b)=>b[1]-a[1]);const recs=sc.slice(0,10).map(([i,s,c])=>({i,s,cos:c,near:null}));
+    renderRecs(recs);$("tstat").textContent=t("t_done");state.map={a:[],b:recs.map(x=>x.i)};drawMap($("rmap"),state.map);
+  }catch(e){console.error(e);$("tbarw").hidden=true;$("tstat").textContent=t("t_err")}
+}
+$("tgo").addEventListener("click",runTitle);
+$("tq").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();runTitle()}});
 document.querySelectorAll("[data-go-tab]").forEach(a=>a.addEventListener("click",()=>setTab(a.dataset.goTab)));
 
 /* ---------- journal card (section on desktop, bottom sheet on phones) ---------- */
@@ -600,14 +635,14 @@ function applyLang(){
   document.documentElement.lang=L;document.documentElement.dir=L==="ar"?"rtl":"ltr";
   document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));
   document.querySelectorAll("[data-tp]").forEach(e=>e.placeholder=t(e.dataset.tp));
-  $("langLabel").textContent=t("lang_label");$("theme").setAttribute("aria-label",t("theme"));
+  $("how1").textContent=t(state.tab==="t"?"how1t":"how1");$("langLabel").textContent=t("lang_label");$("theme").setAttribute("aria-label",t("theme"));
   document.title=L==="ar"?"سَنَد | Sanad Scholar — ترشيح مجلات مبني على الأدلة":"Sanad Scholar | سَنَد — Evidence-based journal recommendations";
   $("modDesc").textContent=t(M==="A"?"descA":"descB").replace("{B}",WIDER.recall);
   renderCharts();renderKey();refresh();
 }
 $("lang").addEventListener("click",()=>{L=L==="ar"?"en":"ar";try{localStorage.setItem("sanad-lang",L)}catch(e){}applyLang()});
 $("theme").addEventListener("click",()=>{const d=document.documentElement.classList.toggle("dark");try{localStorage.setItem("sanad-theme",d?"dark":"light")}catch(e){}});
-function refresh(){if(!J)return;if(cardId!=null&&J.byId.has(cardId))showCard(J.byId.get(cardId));if(state.tab==="a")runAuthor();else runNew();drawAll()}
+function refresh(){if(!J)return;if(cardId!=null&&J.byId.has(cardId))showCard(J.byId.get(cardId));if(state.tab==="a")runAuthor();else if(state.tab==="n")runNew();else runTitle();drawAll()}
 async function setModel(key){
   M=key;$("mA").classList.toggle("on",key==="A");$("mB").classList.toggle("on",key==="B");
   $("modDesc").textContent=t("loadingModel");
@@ -619,6 +654,7 @@ async function setModel(key){
 $("mA").addEventListener("click",()=>setModel("A"));$("mB").addEventListener("click",()=>setModel("B"));
 
 try{const s=JSON.parse(localStorage.getItem("ajc-new2")||"[]");if(Array.isArray(s))state.n=s}catch(e){}
+try{$("tq").value=localStorage.getItem("sanad-title")||""}catch(e){}
 try{const a=JSON.parse(localStorage.getItem("sanad-author")||"null");if(a&&a.d){state.a=a;$("aq").value=a.name}}catch(e){}
 let start="A";try{start=localStorage.getItem("ajc-model")||"A"}catch(e){}
 applyLang();setModel(start);

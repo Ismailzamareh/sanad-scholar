@@ -1,5 +1,5 @@
 // Service worker: keeps the app and its data on the device after the first visit, so it opens offline.
-const CACHE = "sanad-v3";
+const CACHE = "sanad-v4";
 const CORE = ["./", "./index.html", "./app.css", "./manifest.webmanifest",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/pau_logo.png", "./icons/favicon-48.png",
   "./fonts/plexar-arabic-400.woff2", "./fonts/plexar-arabic-600.woff2", "./fonts/plexar-arabic-700.woff2",
