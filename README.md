@@ -8,7 +8,7 @@ It is a static web app: the ALS journal vectors are loaded in the browser and ea
 into a vector on their own device. It installs as an app on phones (Add to Home Screen) and works offline after
 the first visit. Arabic (RTL) and English (LTR), light and dark themes.
 
-Live: https://ismailzamareh.github.io/arabic-journal-compass/
+Live: https://ismailzamareh.github.io/sanad-scholar/
 
 ## Files
 
