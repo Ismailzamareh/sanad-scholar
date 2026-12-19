@@ -1,478 +1,394 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Arabic Journal Compass</title>
-<meta name="claude:search" content="A bilingual Arabic and English web app that recommends academic journals to researchers in the Arab region. Visitors search an author or pick the journals they have published in, choose between a model of Arabic-language journals and a wider model of all journals used by Arab institutions, and see ten suggestions with a metadata-quality card for each journal. It also presents a study of metadata completeness in OpenAlex, on a dark navy map of journals.">
-<meta name="theme-color" content="#0a2540">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sanad Scholar | سَنَد</title>
+<meta name="description" content="Sanad Scholar | سَنَد — evidence-based journal recommendations for researchers in the Arab region, built on OpenAlex. Palestine Ahliya University.">
+<meta name="theme-color" content="#0A2540">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" href="icons/favicon-48.png">
+<link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Journal Compass">
+<meta name="apple-mobile-web-app-title" content="Sanad">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:dark;--bg:#0a2540;--bg2:#0f2f50;--card:#12365c;--line:#21486f;--ink:#ffffff;--soft:#b9cde2;--mute:#86a3c0;--sky:#8fd3ff;--pink:#ff5c8a;--good:#6fe3b4;--font:"Hanken Grotesk","IBM Plex Sans Arabic",system-ui,sans-serif}
-:root[dir=rtl]{--font:"IBM Plex Sans Arabic","Hanken Grotesk",system-ui,sans-serif}
-*{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--font);overflow-x:clip}
-a{color:var(--sky)}
-h1,h2,h3{line-height:1.12;margin:0;font-weight:300}
-.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
-button,input,select{font:inherit;font-size:16px;color:inherit}
-button{cursor:pointer}
-:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
-.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
-</style>
+<link rel="preload" href="fonts/plexar-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css">
+<script>try{if(localStorage.getItem("sanad-theme")==="dark")document.documentElement.classList.add("dark")}catch(e){}</script>
 </head>
-<body>
+<body class="bg-bg text-ink font-sans antialiased">
+<a href="#recommend" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:start-2 focus:z-50 focus:bg-card focus:px-4 focus:py-2 focus:rounded" data-t="skip">Skip to recommendations</a>
 
-<style>
-header.top{position:sticky;top:0;z-index:20;background:rgba(10,37,64,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.top .wrap{display:flex;align-items:center;gap:14px;min-height:64px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:600;text-decoration:none;color:var(--ink);white-space:nowrap}
-.brand img{width:40px;height:40px;border-radius:8px;background:#fff;padding:3px;flex:none}
-.brand small{display:block;font-weight:400;font-size:12px;color:var(--mute)}
-nav.links{display:flex;gap:2px;overflow-x:auto;flex:1;scrollbar-width:none}
-nav.links a{color:var(--soft);text-decoration:none;padding:10px 11px;border-radius:8px;white-space:nowrap;font-size:15px}
-nav.links a:hover{color:var(--ink);background:var(--bg2)}
-#lang{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--bg2);border-radius:999px;padding:0 14px;min-height:44px;white-space:nowrap;margin-inline-start:auto}
-#lang:hover{border-color:var(--sky)}
-@media(max-width:900px){nav.links{display:none}}
-</style>
-<header class="top"><div class="wrap">
-  <a class="brand" href="#top">
-    <img src="icons/pau_logo.png" alt="Palestine Ahliya University logo">
-    <span><span data-t="brand">Arabic Journal Compass</span><small data-t="uni">Palestine Ahliya University</small></span>
-  </a>
-  <nav class="links" aria-label="Sections">
-    <a href="#recommend" data-t="nav1">Recommend</a>
-    <a href="#new" data-t="nav2">New researcher</a>
-    <a href="#journal" data-t="nav3">Journal card</a>
-    <a href="#findings" data-t="nav4">The study</a>
-    <a href="#method" data-t="nav5">Method</a>
-  </nav>
-  <button id="lang" type="button" aria-label="Switch language / تغيير اللغة">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.8 3 2.8 16 0 19M12 2.5c-2.8 3-2.8 16 0 19"/></svg>
-    <span id="langLabel">العربية</span>
-  </button>
-</div></header>
+<!-- ============ HEADER ============ -->
+<header class="sticky top-0 z-40 bg-card border-b border-line">
+  <div class="max-w-site mx-auto px-4 md:px-6 h-16 flex items-center justify-between gap-4">
+    <a href="#top" class="flex items-center gap-3 shrink-0 min-w-0">
+      <img src="icons/pau_logo.png" alt="" class="w-10 h-10 rounded-full bg-white border border-line object-contain p-0.5">
+      <span class="flex flex-col leading-tight min-w-0">
+        <span class="font-bold text-[16px] text-ink whitespace-nowrap"><span dir="ltr">Sanad Scholar</span> <span class="text-line">|</span> سَنَد</span>
+        <span class="text-[12px] text-mute truncate" data-t="uni">Palestine Ahliya University</span>
+      </span>
+    </a>
+    <nav class="hidden lg:flex items-center gap-6 text-[14px] font-semibold" aria-label="Main">
+      <a href="#recommend" data-nav="recommend" class="navlink" data-t="nav1">Recommendations</a>
+      <a href="#recommend" data-nav="new" data-go-tab="n" class="navlink" data-t="nav2">New researcher</a>
+      <a href="#journal" data-nav="journal" class="navlink" data-t="nav3">Journal card</a>
+      <a href="#study" data-nav="study" class="navlink" data-t="nav4">The study</a>
+      <a href="#method" data-nav="method" class="navlink" data-t="nav5">Method</a>
+    </nav>
+    <div class="flex items-center gap-2">
+      <button id="theme" type="button" class="iconbtn" aria-label="Dark / light"><svg class="w-5 h-5 dark:hidden" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /></svg><svg class="w-5 h-5 hidden dark:block" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></svg></button>
+      <button id="lang" type="button" class="iconbtn gap-2 px-3" aria-label="Switch language / تغيير اللغة"><svg class="w-5 h-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><circle cx="12" cy="12" r="10" /><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /><path d="M2 12h20" /></svg><span id="langLabel" class="text-[13px] font-semibold">EN</span></button>
+    </div>
+  </div>
+</header>
 
-<style>
-.hero{padding:40px 0 26px}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px;align-items:start}
-.hero h1{font-size:clamp(32px,4.4vw,52px)}
-.byline{color:var(--sky);font-size:15px;margin-top:14px}
-.hero p.lead{color:var(--soft);font-size:18px;max-width:34em;margin:14px 0 22px}
-.cta{display:flex;flex-wrap:wrap;gap:12px}
-.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;border-radius:999px;border:1px solid var(--sky);background:transparent;color:var(--ink);text-decoration:none;font-weight:500}
-.btn.main{background:var(--pink);border-color:var(--pink);color:#0a2540;font-weight:600}
-.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:26px}
-.fig b{display:block;font-size:clamp(24px,3vw,34px);font-weight:300;color:var(--sky);line-height:1.1}
-.fig span{font-size:13px;color:var(--mute)}
-.mapbox{position:relative;aspect-ratio:1.3;border-radius:18px;background:radial-gradient(120% 100% at 30% 20%,#123e69 0%,#0a2540 70%);border:1px solid var(--line);overflow:hidden}
-.mapbox canvas{position:absolute;inset:0;width:100%;height:100%}
-.maptip{position:absolute;pointer-events:none;background:#fff;color:#0a2540;padding:6px 10px;border-radius:8px;font-size:13px;max-width:260px;display:none;z-index:2;box-shadow:0 6px 24px rgba(0,0,0,.35)}
-.key{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;color:var(--soft);margin-top:10px}
-.key span{display:inline-flex;align-items:center;gap:6px}
-.mapcap{font-size:13px;color:var(--mute);margin-top:8px}
-@media(max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section class="hero" id="top"><div class="wrap">
-  <div>
-    <h1 data-t="h1">Where should your next paper go?</h1>
-    <p class="byline" data-t="by">Ismail Zamareh · Palestine Ahliya University</p>
-    <p class="lead" data-t="lead">A journal recommender for researchers in the Arab region, built on OpenAlex. Search your name or pick the journals you have published in, and see ten journals that researchers like you went to next, each with a card showing how complete its records are.</p>
-    <div class="cta">
-      <a class="btn main" href="#recommend" data-t="cta1">Find journals for me</a>
-      <a class="btn" href="#findings" data-t="cta2">Read the study</a>
+<main>
+<!-- ============ HERO ============ -->
+<section id="top" class="hero-bg border-b border-line">
+  <div class="max-w-site mx-auto px-4 md:px-6 py-10 md:py-16 grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+    <div class="lg:col-span-6">
+      <span class="inline-flex items-center gap-2 rounded-full bg-soft2 text-ink px-3 py-1.5 text-[12px] font-semibold"><svg class="w-4 h-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2" /><path d="M6.453 15h11.094" /><path d="M8.5 2h7" /></svg><span data-t="tagline">Evidence-based journal recommendations</span></span>
+      <h1 class="mt-5 text-[30px] leading-[40px] md:text-[44px] md:leading-[56px] font-bold tracking-tight" data-t="h1">Where should your next paper go?</h1>
+      <p class="mt-4 text-[16px] leading-[28px] text-mute max-w-[60ch]" data-t="lead">An academic tool from Palestine Ahliya University that recommends scientific journals to researchers in the Arab region, using a collaborative-filtering model (ALS) trained on OpenAlex data.</p>
+      <p class="mt-4 text-[13px] text-mute"><span data-t="by_l">Prepared by:</span> <b class="text-ink font-semibold">أ. إسماعيل زماعره</b> · <span dir="ltr" class="text-ink font-semibold">Ismail Zamareh</span></p>
+      <div class="mt-7 flex flex-wrap gap-3">
+        <a href="#recommend" class="btn-accent"><svg class="w-5 h-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></svg><span data-t="cta1">Find journals for me</span></a>
+        <a href="#study" class="btn-ghost"><svg class="w-5 h-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="M3 3v16a2 2 0 0 0 2 2h16" /><path d="M18 17V9" /><path d="M13 17V5" /><path d="M8 17v-3" /></svg><span data-t="cta2">Read the study</span></a>
+      </div>
+      <div class="mt-8 pt-6 border-t border-line grid grid-cols-3 gap-4">
+        <div><b class="block text-[24px] md:text-[28px] font-bold tabular-nums" dir="ltr">3,793</b><span class="text-[12px] md:text-[13px] text-mute" data-t="f1">journals in the study model</span></div>
+        <div><b class="block text-[24px] md:text-[28px] font-bold tabular-nums" dir="ltr">41,123</b><span class="text-[12px] md:text-[13px] text-mute" data-t="f2">journals in the wider model</span></div>
+        <div><b class="block text-[24px] md:text-[28px] font-bold tabular-nums" dir="ltr">0.275</b><span class="text-[12px] md:text-[13px] text-mute" data-t="f3">recall@10 · 7× the popularity baseline</span></div>
+      </div>
     </div>
-    <div class="figs">
-      <div class="fig"><b id="figJ">3,793</b><span data-t="f1">journals in the model</span></div>
-      <div class="fig"><b id="figR">27.5%</b><span data-t="f2">of future journals found in the top 10</span></div>
-      <div class="fig"><b id="figX">7×</b><span data-t="f3">better than suggesting the most popular journals</span></div>
+    <div class="lg:col-span-6">
+      <div class="card p-4 md:p-6">
+        <div class="flex items-start justify-between gap-3 mb-4">
+          <div><h2 class="text-[18px] font-semibold" data-t="map_h">Map of journals</h2><p class="text-[13px] text-mute" data-t="map_s">Journals whose authors overlap sit close together</p></div>
+          <span class="font-mono text-[12px] bg-soft px-2 py-1 rounded-sm text-mute whitespace-nowrap" dir="ltr">N = <span id="mapN">…</span></span>
+        </div>
+        <div class="mapbox aspect-[16/11]" id="heroMap"><canvas id="map" role="img" aria-label="Map of journals"></canvas><div class="maptip" id="tip"></div></div>
+        <div class="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-[12px] text-mute" id="heroKey"></div>
+        <p class="mt-2 text-[12px] text-mute" id="mapNote" data-t="mapnote">Each dot is a journal. Loading…</p>
+      </div>
     </div>
   </div>
-  <div>
-    <div class="mapbox" id="heroMap">
-      <canvas id="map" aria-label="Map of journals" role="img"></canvas>
-      <div class="maptip" id="tip"></div>
-    </div>
-    <div class="key" id="heroKey"></div>
-    <p class="mapcap" id="mapNote" data-t="mapnote">Each dot is a journal. Loading…</p>
-  </div>
-</div></section>
+</section>
 
-<style>
-.modelbar{background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:16px 0;position:sticky;top:64px;z-index:15}
-.modelbar .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
-.modelbar b{font-weight:600}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:#0b2a48}
-.seg button{border:0;background:none;border-radius:999px;padding:0 16px;min-height:40px;color:var(--soft);font-size:15px}
-.seg button.on{background:var(--sky);color:#0a2540;font-weight:600}
-.modelbar .desc{font-size:13px;color:var(--mute);flex-basis:100%}
-@media(max-width:700px){.modelbar{position:static}.seg button{padding:0 10px;font-size:14px}}
-</style>
-<div class="modelbar"><div class="wrap">
-  <b data-t="mod_h">Model</b>
-  <div class="seg" role="group" aria-label="Model">
-    <button type="button" id="mA" class="on" data-t="mA">Arabic-language journals</button>
-    <button type="button" id="mB" data-t="mB">All journals · Arab region</button>
-  </div>
-  <span class="desc" id="modDesc"></span>
-</div></div>
+<!-- ============ RECOMMEND ============ -->
+<section id="recommend" class="py-10 md:py-14 scroll-mt-16">
+  <div class="max-w-site mx-auto px-4 md:px-6">
+    <div class="card p-4 md:p-6">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <h2 class="text-[22px] md:text-[28px] font-bold" data-t="mod_h">Recommendation model</h2>
+          <p class="mt-1 text-[14px] text-mute" id="modDesc"></p>
+        </div>
+        <div class="seg" role="tablist" aria-label="Model">
+          <button type="button" id="mA" class="on" data-t="mA">Arabic-language journals (study model)</button>
+          <button type="button" id="mB" data-t="mB">All journals · Arab region (wider model)</button>
+        </div>
+      </div>
+      <hr class="my-5 border-line">
+      <div class="seg seg-sm mb-4" role="tablist" aria-label="Mode">
+        <button type="button" id="tA" class="on"><svg class="w-4 h-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg><span data-t="tabA">Researcher in OpenAlex</span></button>
+        <button type="button" id="tN"><svg class="w-4 h-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><line x1="19" x2="19" y1="8" y2="14" /><line x1="22" x2="16" y1="11" y2="11" /></svg><span data-t="tabN">New researcher</span></button>
+      </div>
 
-<style>
-section.band{padding:52px 0;border-top:1px solid var(--line)}
-section.alt{background:var(--bg2)}
-.head{margin-bottom:22px}
-.head h2{font-size:clamp(28px,3.4vw,40px)}
-.head p{color:var(--soft);margin:10px 0 0;max-width:48em}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
-.search{position:relative}
-.search input{width:100%;min-height:52px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:#0b2a48;outline:none}
-.search input:focus{border-color:var(--sky)}
-.sugg{position:absolute;inset-inline:0;top:56px;z-index:10;background:#fff;color:#0a2540;border-radius:12px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.4);display:none;max-height:430px;overflow-y:auto}
-.sugg button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;width:100%;text-align:start;border:0;border-bottom:1px solid #e6edf4;background:none;padding:10px 16px;min-height:44px;color:#0a2540}
-.sugg button:hover,.sugg button.on{background:#e6f4ff}
-.sugg small{color:#4d6a87}
-.sugg .sub{grid-column:1/-1;font-size:13px;color:#4d6a87}
-.status{font-size:14px;color:var(--mute);margin-top:10px;min-height:22px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.chip{display:inline-flex;align-items:center;gap:8px;background:#0b2a48;border:1px solid var(--line);border-radius:999px;padding:6px 6px 6px 14px;font-size:14px}
-[dir=rtl] .chip{padding:6px 14px 6px 6px}
-.chip .n{color:var(--sky);font-weight:600}
-.chip .lnk{all:unset;cursor:pointer}
-.chip .st{display:inline-flex;align-items:center;gap:2px}
-.chip .st button,.chip .x{border:0;background:var(--line);border-radius:999px;width:30px;height:30px;line-height:1}
-.who{margin-top:14px;padding:14px;border-radius:12px;background:#0b2a48;border:1px solid var(--line);display:none}
-.who b{font-size:18px;font-weight:600}
-.who p{margin:4px 0 0;color:var(--soft);font-size:14px}
-.opts{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:12px;color:var(--soft);font-size:15px}
-.opts label{display:flex;align-items:center;gap:8px;min-height:44px}
-.opts input[type=checkbox]{width:20px;height:20px;accent-color:var(--pink)}
-.grid2{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:20px;margin-top:20px}
-@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
-.recs{display:grid;gap:10px;align-content:start}
-.rec{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:start;background:#0b2a48;border:1px solid var(--line);border-radius:12px;padding:14px}
-.rec .k{font-size:22px;font-weight:300;color:var(--sky);line-height:1}
-.rec h3{font-size:17px;font-weight:600;line-height:1.35}
-.rec h3 button{all:unset;cursor:pointer}
-.rec h3 button:hover{text-decoration:underline}
-.rec .meta{font-size:13px;color:var(--mute);margin-top:4px}
-.rec .why{font-size:13px;color:var(--soft);margin-top:6px}
-.match{width:74px;text-align:end}
-.match b{font-size:13px;color:var(--soft);font-weight:500}
-.match i{display:block;height:6px;border-radius:4px;background:var(--pink);margin-top:6px;margin-inline-start:auto}
-.q{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
-.q div{font-size:12px;color:var(--mute)}
-.q s{display:block;height:5px;border-radius:3px;background:var(--line);margin-top:4px;text-decoration:none;overflow:hidden}
-.q s i{display:block;height:100%;background:var(--good)}
-.empty{color:var(--mute);font-size:15px;padding:30px 10px;text-align:center;border:1px dashed var(--line);border-radius:12px}
-.side h3{font-size:18px;font-weight:600;margin-bottom:8px}
-.side p{color:var(--soft);font-size:14px;margin:6px 0}
-.mini{position:relative;aspect-ratio:1.2;border-radius:12px;background:#0a2540;border:1px solid var(--line);overflow:hidden;margin-top:12px}
-.mini canvas{position:absolute;inset:0;width:100%;height:100%}
-</style>
-<section class="band" id="recommend"><div class="wrap">
-  <div class="head">
-    <h2 data-t="r_h">Recommendations for a researcher already in the data</h2>
-    <p data-t="r_p">Type a name as it appears in OpenAlex, in Arabic or English. The list shows each person’s institution and number of works, because several people can share a name and one person can have more than one record.</p>
-  </div>
-  <div class="panel">
-    <div class="search">
-      <input id="aq" type="search" autocomplete="off" placeholder="e.g. Hijazi" data-tp="r_ph" aria-label="Search authors">
-      <div class="sugg" id="asug" role="listbox"></div>
-    </div>
-    <div class="status" id="astat"></div>
-    <div class="who" id="awho"></div>
-    <div id="aprof"></div>
-    <div class="opts"><label><input type="checkbox" id="afield"> <span data-t="samefield">Only journals in my main field</span></label></div>
-  </div>
-  <div class="grid2">
-    <div class="recs" id="arecs"><div class="empty" data-t="empty1">Choose an author to see ten journals.</div></div>
-    <aside class="panel side">
-      <h3 data-t="how_h">How to read the results</h3>
-      <p data-t="how1">The model learned which journals share authors. It ranks the journals that authors with a similar publication history most often published in, and leaves out journals already in the history.</p>
-      <p data-t="how2">The green bars show how complete each journal’s records are in OpenAlex: references, abstract, ORCID and institution. Complete records make papers easier to find and to cite.</p>
-      <div class="mini"><canvas id="amap"></canvas></div>
-      <div class="key"><span><i class="dot" style="background:#fff"></i><span data-t="k1">journals published in</span></span><span><i class="dot" style="background:var(--pink)"></i><span data-t="k2">recommended journals</span></span><span><i class="dot" style="background:#5d7c9c"></i><span data-t="k4">other journals</span></span></div>
-    </aside>
-  </div>
-</div></section>
+      <!-- mode A: search -->
+      <div id="paneA">
+        <label for="aq" class="block text-[14px] font-semibold mb-2" data-t="r_h">Search for a researcher in OpenAlex (name in Arabic or English)</label>
+        <div class="relative">
+          <span class="absolute inset-y-0 start-3 flex items-center text-mute pointer-events-none"><svg class="w-5 h-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></svg></span>
+          <input id="aq" type="search" autocomplete="off" class="field ps-11" placeholder="e.g. Hijazi" data-tp="r_ph" aria-label="Search authors">
+          <div class="sugg" id="asug" role="listbox"></div>
+        </div>
+        <p class="mt-2 text-[12px] text-mute" data-t="r_p">Several people can share a name, and one person can have more than one record, so each row shows the institution, number of works and OpenAlex ID.</p>
+        <div class="text-[13px] text-mute mt-1" id="astat"></div>
+      </div>
 
-<section class="band alt" id="new"><div class="wrap">
-  <div class="head">
-    <h2 data-t="n_h">New researcher? Build your profile from your journals</h2>
-    <p data-t="n_p">Add the journals you have published in and the number of your papers in each. Recommendations are computed on your device; nothing you enter is sent anywhere.</p>
-  </div>
-  <div class="panel">
-    <div class="search">
-      <input id="jq" type="search" autocomplete="off" placeholder="Search a journal by name" data-tp="n_ph" aria-label="Search journals">
-      <div class="sugg" id="jsug" role="listbox"></div>
+      <!-- mode N: journals -->
+      <div id="paneN" hidden>
+        <label for="jq" class="block text-[14px] font-semibold mb-2" data-t="n_h">Add the journals you have published in</label>
+        <div class="relative">
+          <span class="absolute inset-y-0 start-3 flex items-center text-mute pointer-events-none"><svg class="w-5 h-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></svg></span>
+          <input id="jq" type="search" autocomplete="off" class="field ps-11" placeholder="Search a journal by name" data-tp="n_ph" aria-label="Search journals">
+          <div class="sugg" id="jsug" role="listbox"></div>
+        </div>
+        <div class="flex flex-wrap gap-2 mt-3" id="nchips"></div>
+        <div class="flex flex-wrap items-center gap-3 mt-3">
+          <button class="btn-soft" type="button" id="nsample"><svg class="w-4 h-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /><path d="M20 2v4" /><path d="M22 4h-4" /><circle cx="4" cy="20" r="2" /></svg><span data-t="sample">Try an example</span></button>
+          <button class="btn-ghost h-11" type="button" id="nclear"><svg class="w-4 h-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="M10 11v6" /><path d="M14 11v6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M3 6h18" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg><span data-t="clear">Clear</span></button>
+          <span class="text-[12px] text-mute inline-flex items-center gap-1"><svg class="w-4 h-4 text-good" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /><path d="m9 12 2 2 4-4" /></svg><span data-t="local">Computed on your device; nothing is sent anywhere.</span></span>
+        </div>
+      </div>
     </div>
-    <div class="chips" id="nchips"></div>
-    <div class="opts">
-      <label><input type="checkbox" id="nfield"> <span data-t="samefield">Only journals in my main field</span></label>
-      <button class="btn" type="button" id="nclear" data-t="clear">Clear</button>
-      <button class="btn" type="button" id="nsample" data-t="sample">Try an example</button>
-    </div>
-  </div>
-  <div class="grid2">
-    <div class="recs" id="nrecs"><div class="empty" data-t="empty2">Add at least one journal.</div></div>
-    <aside class="panel side">
-      <h3 data-t="nn_h">Tip</h3>
-      <p data-t="nn1">A single journal already gives useful suggestions: the journals that most often share authors with it. Two or three journals from different parts of your work give a sharper profile.</p>
-      <div class="mini"><canvas id="nmap"></canvas></div>
-      <div class="key"><span><i class="dot" style="background:#fff"></i><span data-t="k3">your journals</span></span><span><i class="dot" style="background:var(--pink)"></i><span data-t="k2">recommended journals</span></span><span><i class="dot" style="background:#5d7c9c"></i><span data-t="k4">other journals</span></span></div>
-    </aside>
-  </div>
-</div></section>
 
-<style>
-.jcard{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:20px;margin-top:20px}
-@media(max-width:900px){.jcard{grid-template-columns:minmax(0,1fr)}}
-.jcard h3{font-size:clamp(22px,2.6vw,30px);font-weight:400}
-.jstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin:18px 0}
-.jstats b{display:block;font-size:24px;font-weight:300;color:var(--sky)}
-.jstats span{font-size:13px;color:var(--mute)}
-.bars{display:grid;gap:14px}
-.bar .l{display:flex;justify-content:space-between;gap:12px;font-size:14px}
-.bar .t{position:relative;height:12px;background:var(--line);border-radius:6px;margin-top:6px}
-.bar .t i{position:absolute;inset-block:0;inset-inline-start:0;border-radius:6px;background:var(--good)}
-.bar .t u{position:absolute;top:-4px;bottom:-4px;width:2px;background:#fff;text-decoration:none}
-.bar small{color:var(--mute);font-size:12px}
-.advice{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:8px}
-.advice li{font-size:14px;color:var(--soft);padding-inline-start:16px;position:relative}
-.advice li::before{content:"";position:absolute;inset-inline-start:0;top:9px;width:7px;height:7px;border-radius:50%;background:var(--pink)}
-.sim{display:grid;gap:6px;margin-top:8px}
-.sim button{display:flex;justify-content:space-between;gap:10px;text-align:start;border:1px solid var(--line);background:#0b2a48;border-radius:10px;padding:10px 12px;min-height:44px;font-size:14px}
-.sim button:hover{border-color:var(--sky)}
-.sim small{color:var(--mute);white-space:nowrap}
-</style>
-<section class="band" id="journal"><div class="wrap">
-  <div class="head">
-    <h2 data-t="j_h">Journal card: how complete are its records?</h2>
-    <p data-t="j_p">For each journal, the share of its works in OpenAlex that carry each piece of metadata. The white mark is the average over all journals in the current model.</p>
-  </div>
-  <div class="panel">
-    <div class="search">
-      <input id="cq" type="search" autocomplete="off" placeholder="Search a journal by name" data-tp="n_ph" aria-label="Search journals for the card">
-      <div class="sugg" id="csug" role="listbox"></div>
-    </div>
-  </div>
-  <div id="cbox"><div class="empty" style="margin-top:20px" data-t="empty3">Choose a journal, or click any journal name on this page.</div></div>
-</div></section>
+    <!-- profile (mode A) -->
+    <div id="awho" class="card p-4 md:p-6 mt-6" hidden></div>
 
-<style>
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-@media(max-width:800px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
-.kpi b{display:block;font-size:clamp(30px,3.6vw,44px);font-weight:300;line-height:1.05}
-.kpi b em{font-style:normal;color:var(--pink)}
-.kpi span{display:block;font-size:14px;color:var(--soft);margin-top:6px}
-.kpi small{display:block;font-size:12px;color:var(--mute);margin-top:4px}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:20px}
-@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
-.panel h3{font-size:19px;font-weight:600;margin-bottom:4px}
-.panel .sub{font-size:13px;color:var(--mute);margin:0 0 14px}
-.pair{margin-bottom:16px}
-.pair .nm{font-size:14px;margin-bottom:6px}
-.pair .r{display:grid;grid-template-columns:86px minmax(0,1fr) 56px;gap:10px;align-items:center;font-size:12px;color:var(--mute);margin-top:4px}
-.pair .r .t{height:10px;background:var(--line);border-radius:5px;overflow:hidden}
-.pair .r .t i{display:block;height:100%;border-radius:5px}
-.pair .r b{font-weight:500;color:var(--ink);text-align:end}
-.langs{display:grid;gap:6px}
-.lg{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;align-items:center;font-size:13px}
-.lg .ax{position:relative;height:18px;direction:ltr}
-.lg .ax::before{content:"";position:absolute;left:var(--z);top:0;bottom:0;width:1px;background:var(--mute)}
-.lg .ax i{position:absolute;top:5px;width:8px;height:8px;border-radius:50%;margin-left:-4px}
-.lg .ax s{position:absolute;top:8px;height:2px;background:var(--line)}
-.note{font-size:13px;color:var(--mute);margin-top:12px}
-</style>
-<section class="band alt" id="findings"><div class="wrap">
-  <div class="head">
-    <h2 data-t="s_h">The study: Arabic-language research is indexed, but described thinly</h2>
-    <p data-t="s_p">We processed the full OpenAlex snapshot of 14 October 2026 (464.8 million records, 693 GB) on one laptop with PySpark, and compared Arabic-language works with works in other languages of the same year, field, document type, source type and corpus.</p>
-  </div>
-  <div class="kpis">
-    <div class="kpi"><b>91.9<em>%</em></b><span data-t="kp1">of Arabic-language works list no references</span><small data-t="kp1s">against 66.1% of comparable works in other languages</small></div>
-    <div class="kpi"><b>95.3<em>%</em></b><span data-t="kp2">have no author with an ORCID iD</span><small data-t="kp2s">against 48.0% of comparable works</small></div>
-    <div class="kpi"><b>0.275</b><span data-t="kp3">recall@10 of the study model</span><small data-t="kp3s">against 0.039 for a popularity baseline, on 36,824 authors in 2023–2026</small></div>
-    <div class="kpi"><b>0.142</b><span data-t="kp4">recall@10 of the wider model</span><small data-t="kp4s">against 0.056 for popularity, on 40,000 sampled authors and 41,123 journals</small></div>
-  </div>
-  <div class="two">
-    <div class="panel">
-      <h3 data-t="c1_h">Missing metadata at the same mix of works</h3>
-      <p class="sub" data-t="c1_s">Share of works missing each field. Other languages are re-weighted to the year, field, type and source mix of Arabic works.</p>
-      <div class="key" style="margin:0 0 12px"><span><i class="dot" style="background:var(--pink)"></i><span data-t="arabic">Arabic-language works</span></span><span><i class="dot" style="background:var(--sky)"></i><span data-t="others">Other languages, same mix</span></span></div>
-      <div id="gapChart"></div>
-    </div>
-    <div class="panel">
-      <h3 data-t="c2_h">Arabic against each large language</h3>
-      <p class="sub" data-t="c2_s">Adjusted gap in percentage points. Right of the line: Arabic records are less complete.</p>
-      <div class="key" style="margin:0 0 12px"><span><i class="dot" style="background:var(--sky)"></i><span data-t="l_refs">no references</span></span><span><i class="dot" style="background:var(--pink)"></i><span data-t="l_orcid">no ORCID</span></span></div>
-      <div class="langs" id="langChart"></div>
+    <div class="grid lg:grid-cols-12 gap-6 mt-6">
+      <div class="lg:col-span-8 min-w-0">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <h2 class="text-[20px] md:text-[24px] font-bold" data-t="top10">Top 10 recommended journals</h2>
+          <label class="inline-flex items-center gap-2 text-[13px] font-semibold cursor-pointer select-none"><input type="checkbox" id="samef" class="check"><span data-t="samefield">Only journals in my main field</span></label>
+        </div>
+        <div id="recs" class="flex flex-col gap-4"><div class="empty" data-t="empty1">Choose a researcher to see ten journals.</div></div>
+      </div>
+      <aside class="lg:col-span-4 flex flex-col gap-6">
+        <div class="card p-5">
+          <h3 class="text-[17px] font-semibold flex items-center gap-2"><svg class="w-5 h-5 text-mute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></svg><span data-t="how_h">How to read the results</span></h3>
+          <p class="mt-3 text-[13px] leading-[22px] text-mute" data-t="how1">The model learned which journals share authors. It ranks the journals that authors with a similar publication history most often published in, and leaves out journals already in your history.</p>
+          <p class="mt-2 text-[13px] leading-[22px] text-mute" data-t="how2">The match bar compares each journal with the first one. The four small bars show how complete the journal’s records are in OpenAlex.</p>
+          <div class="mapbox aspect-square mt-4"><canvas id="rmap" role="img" aria-label="Your journals and the recommended journals on the map"></canvas></div>
+          <div class="mt-3 flex flex-wrap gap-4 text-[12px] text-mute">
+            <span class="inline-flex items-center gap-1.5"><i class="dot bg-white ring-2 ring-navy"></i><span data-t="k1">your journals</span></span>
+            <span class="inline-flex items-center gap-1.5"><i class="dot bg-accent"></i><span data-t="k2">recommended journals</span></span>
+          </div>
+        </div>
+        <div class="card p-5">
+          <h3 class="text-[17px] font-semibold flex items-center gap-2"><svg class="w-5 h-5 text-warn" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /><path d="M9 18h6" /><path d="M10 22h4" /></svg><span data-t="nn_h">Tip</span></h3>
+          <p class="mt-3 text-[13px] leading-[22px] text-mute" data-t="nn1">If your name is not found, switch to “New researcher” and add one or two journals you have published in. A single journal already gives useful suggestions.</p>
+        </div>
+      </aside>
     </div>
   </div>
-  <div class="two">
-    <div class="panel">
-      <h3 data-t="c3_h">Does missing metadata weaken recommendations?</h3>
-      <p class="sub" data-t="c3_s">Recall@10 of authors whose works all lack a field, against comparable authors with the same history length and number of new journals.</p>
-      <div class="key" style="margin:0 0 12px"><span><i class="dot" style="background:var(--pink)"></i><span data-t="incomplete">field missing in all works</span></span><span><i class="dot" style="background:var(--good)"></i><span data-t="complete">comparable complete authors</span></span></div>
-      <div id="h3Chart"></div>
-      <p class="note" data-t="c3_n">ORCID went the other way. A follow-up test (notebook 09) found that publishing outside Arabic does not explain it; about 38% of the gap comes from these authors moving to rarer journals, and the rest remains unexplained.</p>
-    </div>
-    <div class="panel">
-      <h3 data-t="c4_h">Where Arabic-language research sits</h3>
-      <p class="sub" data-t="c4_s">Share of works by field. Arabic-language research is concentrated in the social sciences and humanities.</p>
-      <div class="key" style="margin:0 0 12px"><span><i class="dot" style="background:var(--pink)"></i><span data-t="arabic">Arabic-language works</span></span><span><i class="dot" style="background:var(--sky)"></i><span data-t="others2">Other languages</span></span></div>
-      <div id="fieldChart"></div>
-    </div>
-  </div>
-</div></section>
+</section>
 
-<style>
-.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
-@media(max-width:900px){.steps{grid-template-columns:minmax(0,1fr)}}
-.step{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
-.step b{display:block;font-weight:600;margin-bottom:6px}
-.step p{margin:0;font-size:14px;color:var(--soft)}
-.step em{display:block;font-style:normal;font-size:22px;font-weight:300;color:var(--sky);margin-bottom:8px}
-.limits{margin-top:20px}
-.limits ul{margin:8px 0 0;padding-inline-start:20px;color:var(--soft);font-size:15px}
-.limits li{margin:6px 0}
-footer{padding:30px 0 40px;border-top:1px solid var(--line);color:var(--mute);font-size:14px}
-footer .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
-footer .who2{display:flex;align-items:center;gap:12px}
-footer img{width:48px;height:48px;border-radius:8px;background:#fff;padding:3px}
-footer b{color:var(--ink);font-weight:600}
-</style>
-<section class="band" id="method"><div class="wrap">
-  <div class="head">
-    <h2 data-t="m_h">How it was built</h2>
-    <p data-t="m_p">Every step is a Jupyter notebook run locally with PySpark; the numbers on this page come from their result files.</p>
+<!-- ============ JOURNAL CARD ============ -->
+<section id="journal" class="py-10 md:py-14 bg-soft border-y border-line scroll-mt-16">
+  <div class="max-w-site mx-auto px-4 md:px-6">
+    <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-6">
+      <div>
+        <h2 class="text-[22px] md:text-[28px] font-bold" data-t="j_h">Journal card</h2>
+        <p class="mt-1 text-[14px] text-mute max-w-[70ch]" data-t="j_p">For each journal, the share of its works in OpenAlex that carry each piece of metadata, against the average of all journals in the current model.</p>
+      </div>
+      <div class="relative w-full md:w-[380px]">
+        <span class="absolute inset-y-0 start-3 flex items-center text-mute pointer-events-none"><svg class="w-5 h-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></svg></span>
+        <input id="cq" type="search" autocomplete="off" class="field ps-11" placeholder="Search a journal by name" data-tp="n_ph" aria-label="Search journals for the card">
+        <div class="sugg" id="csug" role="listbox"></div>
+      </div>
+    </div>
+    <div id="cbox"><div class="empty" data-t="empty3">Choose a journal, or click any journal name on this page.</div></div>
   </div>
-  <div class="steps">
-    <div class="step"><em dir="ltr">693 GB</em><b data-t="st1">Batch ETL</b><p data-t="st1p">1,898 Parquet files downloaded in 212 batches and reduced to a 9.2 GB table of all works, plus full records of 4.7 million Arab-related works.</p></div>
-    <div class="step"><em dir="ltr">455,843</em><b data-t="st2">Controlled comparison</b><p data-t="st2p">Direct standardisation over strata of year, field, type, source type and corpus, with five sensitivity checks.</p></div>
-    <div class="step"><em dir="ltr">728k · 9.8M</em><b data-t="st3">Interactions</b><p data-t="st3p">Author–journal pairs: 728 thousand for Arabic-language journals, 9.8 million for all journals used by authors at Arab institutions.</p></div>
-    <div class="step"><em>ALS</em><b data-t="st4">Collaborative filtering</b><p data-t="st4p">Implicit-feedback ALS (rank 64, α = 40), chosen on a validation split and tested on 2023–2026 for both models.</p></div>
-    <div class="step"><em data-t="st5e">PWA</em><b data-t="st5">This app</b><p data-t="st5p">Both models were retrained on all years. Your profile becomes a vector in the browser with the model’s own equation, and the app works offline once installed.</p></div>
-  </div>
-  <div class="panel limits">
-    <h3 data-t="lim_h">What this app cannot tell you</h3>
-    <ul>
-      <li data-t="lim1">It suggests where authors with similar histories published, not which journal is better. Check the scope, indexing and fees of any journal yourself.</li>
-      <li data-t="lim2">It knows only what OpenAlex recorded up to October 2026. Authors are identified automatically, so one person may appear under several records and several people may share a name.</li>
-      <li data-t="lim3">The quality card describes records in OpenAlex. A journal may hold references or abstracts that never reached OpenAlex.</li>
-      <li data-t="lim4">The wider model covers works with at least one author at an Arab institution, or written in Arabic. Researchers who never published from an Arab institution are not in it.</li>
-    </ul>
-  </div>
-</div></section>
+</section>
 
-<footer><div class="wrap">
-  <div class="who2"><img src="icons/pau_logo.png" alt=""><div><b data-t="foot0">Ismail Zamareh</b><br><span data-t="foot1">Master’s in Artificial Intelligence · Palestine Ahliya University · Big Data Analytics (700201), instructor Dr. Emma Qumsiyeh</span></div></div>
-  <span data-t="foot2">Data: OpenAlex snapshot 2026-10-14 (CC0)</span>
-</div></footer>
+<!-- ============ STUDY ============ -->
+<section id="study" class="py-10 md:py-14 scroll-mt-16">
+  <div class="max-w-site mx-auto px-4 md:px-6">
+    <h2 class="text-[22px] md:text-[32px] font-bold" data-t="s_h">The study: Arabic-language research is indexed, but described thinly</h2>
+    <p class="mt-2 text-[14px] md:text-[15px] text-mute max-w-[90ch]" data-t="s_p">We processed the full OpenAlex snapshot of 14 October 2026 (464.8 million records, 693 GB) on one laptop with PySpark, and compared Arabic-language works with works in other languages of the same year, field, document type, source type and corpus.</p>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
+      <div class="card p-4 md:p-5"><span class="text-[12px] md:text-[13px] text-mute" data-t="kp1">Arabic works with no references</span><b class="block text-[28px] md:text-[34px] font-bold tabular-nums mt-1" dir="ltr">91.9%</b><small class="text-[12px] text-mute" data-t="kp1s">vs 66.1% of comparable works</small></div>
+      <div class="card p-4 md:p-5"><span class="text-[12px] md:text-[13px] text-mute" data-t="kp2">Arabic works with no ORCID</span><b class="block text-[28px] md:text-[34px] font-bold tabular-nums mt-1" dir="ltr">95.3%</b><small class="text-[12px] text-mute" data-t="kp2s">vs 48.0% of comparable works</small></div>
+      <div class="card p-4 md:p-5"><span class="text-[12px] md:text-[13px] text-mute" data-t="kp3">Study model (recall@10)</span><b class="block text-[28px] md:text-[34px] font-bold tabular-nums mt-1" dir="ltr">0.275</b><small class="text-[12px] text-mute" data-t="kp3s">vs 0.039 for popularity (7×)</small></div>
+      <div class="card p-4 md:p-5"><span class="text-[12px] md:text-[13px] text-mute" data-t="kp4">Wider model (recall@10)</span><b class="block text-[28px] md:text-[34px] font-bold tabular-nums mt-1" dir="ltr" id="kpB">0.145</b><small class="text-[12px] text-mute" id="kpBs"></small></div>
+    </div>
+    <div class="grid lg:grid-cols-2 gap-6 mt-6">
+      <div class="card p-5 md:p-6">
+        <h3 class="text-[17px] md:text-[18px] font-semibold" data-t="c1_h">Missing metadata: Arabic vs other languages</h3>
+        <p class="text-[13px] text-mute mt-1" data-t="c1_s">Share of works missing each field. Other languages are re-weighted to the year, field, type and source mix of Arabic works.</p>
+        <div id="gapChart" class="mt-5"></div>
+        <div class="legend"><span><i class="dot bg-accent"></i><span data-t="arabic">Arabic</span></span><span><i class="dot bg-sky"></i><span data-t="others">Other languages, same mix</span></span></div>
+      </div>
+      <div class="card p-5 md:p-6">
+        <h3 class="text-[17px] md:text-[18px] font-semibold" data-t="c2_h">Arabic against each of 15 large languages</h3>
+        <p class="text-[13px] text-mute mt-1" data-t="c2_s">Adjusted gap in percentage points. Past the zero line, Arabic records are less complete.</p>
+        <div id="langChart" class="mt-5"></div>
+        <div class="legend"><span><i class="dot bg-sky ring-1 ring-navy/30"></i><span data-t="l_refs">gap in references</span></span><span><i class="dot bg-accent"></i><span data-t="l_orcid">gap in ORCID</span></span></div>
+      </div>
+      <div class="card p-5 md:p-6">
+        <h3 class="text-[17px] md:text-[18px] font-semibold" data-t="c3_h">Does missing metadata weaken recommendations?</h3>
+        <p class="text-[13px] text-mute mt-1" data-t="c3_s">Recall@10 of authors whose works all lack a field, against comparable authors with the same history length and number of new journals.</p>
+        <div id="h3Chart" class="mt-5"></div>
+        <div class="legend"><span><i class="dot bg-accent"></i><span data-t="incomplete">field missing in all works</span></span><span><i class="dot bg-good"></i><span data-t="complete">comparable complete authors</span></span></div>
+        <p class="mt-4 text-[12px] leading-[20px] text-mute bg-soft rounded p-3" data-t="c3_n">ORCID went the other way. A follow-up test (notebook 09) found that publishing outside Arabic does not explain it; about 38% of the gap comes from these authors moving to rarer journals, and the rest remains unexplained.</p>
+      </div>
+      <div class="card p-5 md:p-6">
+        <h3 class="text-[17px] md:text-[18px] font-semibold" data-t="c4_h">Where Arabic-language research sits</h3>
+        <p class="text-[13px] text-mute mt-1" data-t="c4_s">Share of works by field. Arabic-language research is concentrated in the social sciences and humanities.</p>
+        <div id="fieldChart" class="mt-5"></div>
+        <div class="legend"><span><i class="dot bg-accent"></i><span data-t="arabic">Arabic</span></span><span><i class="dot bg-sky"></i><span data-t="others2">Other languages</span></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ METHOD ============ -->
+<section id="method" class="py-10 md:py-14 bg-soft border-t border-line scroll-mt-16">
+  <div class="max-w-site mx-auto px-4 md:px-6">
+    <h2 class="text-[22px] md:text-[32px] font-bold" data-t="m_h">How it was built</h2>
+    <p class="mt-2 text-[14px] text-mute" data-t="m_p">Every step is a Jupyter notebook run locally with PySpark; the numbers on this page come from their result files.</p>
+    <ol class="grid sm:grid-cols-2 lg:grid-cols-5 gap-4 mt-6">
+      <li class="card p-5 step"><span class="stepic"><svg class="w-5 h-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><ellipse cx="12" cy="5" rx="9" ry="3" /><path d="M3 5v14a9 3 0 0 0 18 0V5" /><path d="M3 12a9 3 0 0 0 18 0" /></svg></span><em dir="ltr">693 GB</em><b data-t="st1">Batch ETL</b><p data-t="st1p">1,898 Parquet files downloaded in 212 batches and reduced to a 9.2 GB table of all works, plus full records of 4.7 million Arab-related works.</p></li>
+      <li class="card p-5 step"><span class="stepic"><svg class="w-5 h-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 3v18" /><path d="m19 8 3 8a5 5 0 0 1-6 0zV7" /><path d="M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1" /><path d="m5 8 3 8a5 5 0 0 1-6 0zV7" /><path d="M7 21h10" /></svg></span><em dir="ltr">455,843</em><b data-t="st2">Controlled comparison</b><p data-t="st2p">Direct standardisation over strata of year, field, type, source type and corpus, with five sensitivity checks.</p></li>
+      <li class="card p-5 step"><span class="stepic"><svg class="w-5 h-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><rect x="16" y="16" width="6" height="6" rx="1" /><rect x="2" y="16" width="6" height="6" rx="1" /><rect x="9" y="2" width="6" height="6" rx="1" /><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3" /><path d="M12 12V8" /></svg></span><em dir="ltr">9.8M</em><b data-t="st3">Interactions</b><p data-t="st3p">Author–journal pairs: 728 thousand for Arabic-language journals, 9.8 million for all journals used by authors at Arab institutions.</p></li>
+      <li class="card p-5 step"><span class="stepic"><svg class="w-5 h-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" /><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" /><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" /></svg></span><em dir="ltr">ALS</em><b data-t="st4">Collaborative filtering</b><p data-t="st4p">Implicit-feedback ALS (rank 64, α = 40), chosen on a validation split and tested on 2023–2026 for both models.</p></li>
+      <li class="card p-5 step"><span class="stepic"><svg class="w-5 h-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><rect x="6" y="2" width="12" height="20" rx="2" ry="2" /><path d="M12 18h.01" /></svg></span><em dir="ltr">PWA</em><b data-t="st5">This app</b><p data-t="st5p">Both models were retrained on all years. Your profile becomes a vector in the browser with the model’s own equation, and the app works offline once installed.</p></li>
+    </ol>
+    <div class="card p-5 md:p-6 mt-6">
+      <h3 class="text-[17px] font-semibold flex items-center gap-2"><svg class="w-5 h-5 text-warn" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></svg><span data-t="lim_h">What this app cannot tell you</span></h3>
+      <ul class="mt-3 grid md:grid-cols-2 gap-x-8 gap-y-2 text-[14px] leading-[24px] text-mute list-disc ps-5">
+        <li data-t="lim1">It suggests where authors with similar histories published, not which journal is better. Check the scope, indexing and fees of any journal yourself.</li>
+        <li data-t="lim2">It knows only what OpenAlex recorded up to October 2026. Authors are identified automatically, so one person may appear under several records and several people may share a name.</li>
+        <li data-t="lim3">The journal card describes records in OpenAlex. A journal may hold references or abstracts that never reached OpenAlex.</li>
+        <li data-t="lim4">The wider model covers works with at least one author at an Arab institution, or written in Arabic. Researchers who never published from an Arab institution are not in it.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="bg-navy text-white pb-24 lg:pb-0">
+  <div class="max-w-site mx-auto px-4 md:px-6 py-10 grid md:grid-cols-3 gap-8 items-center">
+    <div class="flex items-center gap-3">
+      <img src="icons/pau_logo.png" alt="" class="w-12 h-12 rounded-full bg-white p-0.5">
+      <div><b class="block text-[17px]"><span dir="ltr">Sanad Scholar</span> | سَنَد</b><span class="text-[13px] text-sky" data-t="foot_tag">Evidence-based journal recommendations · Palestine Ahliya University</span></div>
+    </div>
+    <div class="text-[13px] leading-[22px] text-white/80">
+      <b class="text-white font-semibold">أ. إسماعيل زماعره · <span dir="ltr">Ismail Zamareh</span></b><br>
+      <span data-t="foot1">Master’s in Artificial Intelligence · Big Data Analytics (700201) · Instructor: Dr. Emma Qumsiyeh</span>
+    </div>
+    <div class="font-mono text-[12px] text-white/70 md:text-end" dir="ltr">OpenAlex snapshot 2026-10-14 · CC0</div>
+  </div>
+</footer>
+
+<!-- ============ MOBILE TAB BAR ============ -->
+<nav class="tabbar lg:hidden" aria-label="Sections">
+  <a href="#top" data-nav="top"><svg class="w-6 h-6" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg><span data-t="tb1">Home</span></a>
+  <a href="#recommend" data-nav="recommend" data-go-tab="a"><svg class="w-6 h-6" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /><path d="M20 2v4" /><path d="M22 4h-4" /><circle cx="4" cy="20" r="2" /></svg><span data-t="tb2">Recommend</span></a>
+  <a href="#recommend" data-nav="new" data-go-tab="n"><svg class="w-6 h-6" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><line x1="19" x2="19" y1="8" y2="14" /><line x1="22" x2="16" y1="11" y2="11" /></svg><span data-t="tb3">New</span></a>
+  <a href="#journal" data-nav="journal"><svg class="w-6 h-6" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 5v16" /><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" /></svg><span data-t="tb4">Journal</span></a>
+  <a href="#study" data-nav="study"><svg class="w-6 h-6" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="M3 3v16a2 2 0 0 0 2 2h16" /><path d="M18 17V9" /><path d="M13 17V5" /><path d="M8 17v-3" /></svg><span data-t="tb5">Study</span></a>
+</nav>
+
+<!-- ============ BOTTOM SHEET (mobile journal card) ============ -->
+<div id="sheet" class="sheet" hidden>
+  <div class="sheet-bg" data-close></div>
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="w-10 h-1.5 rounded-full bg-line mx-auto mb-3"></div>
+    <button type="button" class="iconbtn absolute top-4 end-4" data-close aria-label="Close"><svg class="w-5 h-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button>
+    <div id="sheetBody"></div>
+  </div>
+</div>
+<div id="ctip" class="ctip" role="tooltip"></div>
 
 <script>
+const ICONS={"user": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\" /><circle cx=\"12\" cy=\"7\" r=\"4\" /></svg>", "book-open": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M12 5v16\" /><path d=\"M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z\" /></svg>", "external-link": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M15 3h6v6\" /><path d=\"M10 14 21 3\" /><path d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\" /></svg>", "minus": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M5 12h14\" /></svg>", "plus": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M5 12h14\" /><path d=\"M12 5v14\" /></svg>", "x": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M18 6 6 18\" /><path d=\"m6 6 12 12\" /></svg>", "lightbulb": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\" /><path d=\"M9 18h6\" /><path d=\"M10 22h4\" /></svg>", "circle-check": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" ><circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"m16 9-5.5 5.5L8 12\" /></svg>"};
 {
 const T={ar:{
-brand:"بوصلة المجلات العربية",uni:"جامعة فلسطين الأهلية",nav1:"الترشيحات",nav2:"باحث جديد",nav3:"بطاقة المجلة",nav4:"الدراسة",nav5:"المنهجية",
-h1:"أين تنشر بحثك القادم؟",by:"أ. إسماعيل زماعره · جامعة فلسطين الأهلية",
-lead:"أداة لترشيح المجلات العلمية للباحثين في المنطقة العربية، مبنية على بيانات OpenAlex. ابحث عن اسمك أو اختر المجلات التي نشرت فيها، لتظهر لك عشر مجلات نشر فيها باحثون لهم سجل نشر مشابه لسجلك، ومع كل مجلة بطاقة تبيّن مدى اكتمال بياناتها الوصفية.",
-cta1:"رشّح لي مجلات",cta2:"اقرأ الدراسة",f1:"مجلة في النموذج",f2:"من المجلات التي نُشر فيها لاحقاً ظهرت ضمن أول عشرة ترشيحات",f3:"أفضل من ترشيح المجلات الأكثر شيوعاً",
-mod_h:"النموذج",mA:"المجلات العربية",mB:"كل المجلات · المنطقة العربية",
-r_h:"ترشيحات لباحث موجود في البيانات",r_p:"اكتب الاسم كما يظهر في OpenAlex، بالعربية أو بالإنجليزية. تعرض القائمة المؤسسة وعدد الأبحاث لكل شخص، لأن أكثر من باحث قد يحملون الاسم نفسه، وقد يكون للباحث الواحد أكثر من سجل.",
-r_ph:"مثلاً: حجازي أو Hijazi",samefield:"المجلات التي في مجالي الرئيسي فقط",empty1:"اختر باحثاً لتظهر عشر مجلات مرشّحة.",
-how_h:"كيف تقرأ النتائج",how1:"تعلّم النموذج أي المجلات تشترك في المؤلفين أنفسهم، ثم يرتّب المجلات التي نشر فيها غالباً باحثون لهم سجل نشر مشابه، مع استبعاد المجلات الموجودة أصلاً في سجل الباحث.",
-how2:"تبيّن الأشرطة الخضراء مدى اكتمال سجلات كل مجلة في OpenAlex: المراجع، والملخص، ومعرّف ORCID، والمؤسسة. السجلات المكتملة تجعل البحث أسهل في الوصول إليه والاستشهاد به.",
-k1:"مجلات نشر فيها",k2:"مجلات مرشّحة",k3:"مجلاتك",k4:"مجلات أخرى",
-n_h:"باحث جديد؟ أنشئ ملفك من المجلات التي نشرت فيها",n_p:"أضف المجلات التي نشرت فيها وعدد أبحاثك في كل منها. تُحسب الترشيحات على جهازك، ولا يُرسل أي شيء تُدخله إلى أي جهة.",
-n_ph:"ابحث عن مجلة بالاسم",clear:"مسح",sample:"جرّب مثالاً",empty2:"أضف مجلة واحدة على الأقل.",
-nn_h:"نصيحة",nn1:"تكفي مجلة واحدة للحصول على ترشيحات مفيدة، وهي المجلات التي تشترك معها غالباً في المؤلفين. وإضافة مجلتين أو ثلاث من جوانب مختلفة من عملك تعطي صورة أدق.",
-j_h:"بطاقة المجلة: ما مدى اكتمال سجلاتها؟",j_p:"لكل مجلة: نسبة أبحاثها في OpenAlex التي تتضمن كل عنصر من البيانات الوصفية. العلامة البيضاء هي المتوسط لجميع مجلات النموذج الحالي.",
+skip:"انتقل إلى الترشيحات",uni:"جامعة فلسطين الأهلية",nav1:"الترشيحات",nav2:"باحث جديد",nav3:"بطاقة المجلة",nav4:"الدراسة",nav5:"المنهجية",tb1:"الرئيسية",tb2:"الترشيحات",tb3:"باحث جديد",tb4:"المجلة",tb5:"الدراسة",
+tagline:"ترشيح مجلات مبني على الأدلة",h1:"أين تنشر بحثك القادم؟",
+lead:"أداة بحثية من جامعة فلسطين الأهلية ترشّح المجلات العلمية للباحثين في المنطقة العربية، اعتماداً على نموذج تعلّم آلي (ALS) دُرّب على بيانات OpenAlex. ابحث عن اسمك أو اختر المجلات التي نشرت فيها، لتظهر لك عشر مجلات نشر فيها باحثون لهم سجل نشر مشابه.",
+by_l:"إعداد:",cta1:"ابحث عن مجلات مناسبة",cta2:"اقرأ الدراسة",f1:"مجلة في نموذج الدراسة",f2:"مجلة في النموذج الموسّع",f3:"recall@10 · أفضل 7 مرات من الأساس",
+map_h:"خريطة المجلات العلمية",map_s:"المجلات التي يتشارك باحثوها النشر تتقارب في الخريطة",
+mod_h:"نطاق نموذج الترشيح",mA:"المجلات العربية (نموذج الدراسة)",mB:"جميع المجلات · المنطقة العربية (النموذج الموسّع)",
+tabA:"باحث مسجّل في OpenAlex",tabN:"باحث جديد (اختيار يدوي)",
+r_h:"ابحث عن باحث في OpenAlex (بالاسم العربي أو الإنجليزي)",r_ph:"مثلاً: حجازي أو Hijazi",
+r_p:"قد يشترك أكثر من باحث في الاسم نفسه، وقد يكون للباحث الواحد أكثر من سجل، لذلك يظهر في كل صف المؤسسة وعدد الأبحاث ومعرّف OpenAlex.",
+n_h:"أضف المجلات التي نشرت فيها",n_ph:"ابحث عن مجلة بالاسم",sample:"جرّب مثالاً",clear:"مسح",local:"تُحسب الترشيحات على جهازك، ولا يُرسل أي شيء إلى أي جهة.",
+top10:"أفضل 10 مجلات مرشّحة",samefield:"المجلات التي في مجالي الرئيسي فقط",empty1:"اختر باحثاً لتظهر عشر مجلات مرشّحة.",empty2:"أضف مجلة واحدة على الأقل.",
+how_h:"كيف تقرأ النتائج؟",how1:"تعلّم النموذج أي المجلات تشترك في المؤلفين أنفسهم، ثم يرتّب المجلات التي نشر فيها غالباً باحثون لهم سجل نشر مشابه، مع استبعاد المجلات الموجودة أصلاً في سجلك.",
+how2:"يقارن شريط التطابق كل مجلة بالمجلة الأولى في القائمة. وتبيّن الأشرطة الأربعة الصغيرة مدى اكتمال سجلات المجلة في OpenAlex: المراجع، والملخص، ومعرّف ORCID، والمؤسسة.",
+k1:"مجلاتك",k2:"المجلات المرشّحة",nn_h:"نصيحة",nn1:"إن لم تجد اسمك، انتقل إلى «باحث جديد» وأضف مجلة أو مجلتين نشرت فيهما. تكفي مجلة واحدة للحصول على ترشيحات مفيدة.",
+j_h:"بطاقة المجلة",j_p:"لكل مجلة: نسبة أبحاثها في OpenAlex التي تتضمن كل عنصر من البيانات الوصفية، مقارنةً بمتوسط جميع مجلات النموذج الحالي.",
 empty3:"اختر مجلة، أو اضغط على اسم أي مجلة في هذه الصفحة.",
-s_h:"الدراسة: الأبحاث العربية مفهرسة، لكن وصفها ناقص",s_p:"عالجنا نسخة OpenAlex الكاملة الصادرة في 14 أكتوبر 2026 (464.8 مليون سجل، 693 GB) على حاسوب محمول واحد باستخدام PySpark، وقارنّا الأبحاث المكتوبة بالعربية بأبحاث بلغات أخرى من السنة والمجال ونوع الوثيقة ونوع المصدر والمجموعة نفسها.",
-kp1:"من الأبحاث العربية لا تتضمن أي مرجع",kp1s:"مقابل 66.1% من الأبحاث المقارنة بلغات أخرى",kp2:"لا يحمل أي من مؤلفيها معرّف ORCID",kp2s:"مقابل 48.0% من الأبحاث المقارنة",
-kp3:"قيمة recall@10 لنموذج الدراسة",kp3s:"مقابل 0.039 لنموذج الأكثر شيوعاً، على 36,824 مؤلفاً في 2023–2026",kp4:"قيمة recall@10 للنموذج الموسّع",kp4s:"مقابل 0.056 لنموذج الأكثر شيوعاً، على عيّنة من 40,000 مؤلف و41,123 مجلة",
-c1_h:"البيانات الناقصة عند تماثل تركيبة الأبحاث",c1_s:"نسبة الأبحاث التي ينقصها كل حقل. أُعيد وزن اللغات الأخرى لتطابق توزيع الأبحاث العربية من حيث السنة والمجال والنوع والمصدر.",
-arabic:"الأبحاث العربية",others:"لغات أخرى بالتركيبة نفسها",others2:"لغات أخرى",
-c2_h:"العربية مقارنة بكل لغة كبيرة",c2_s:"الفجوة المعدّلة بالنقاط المئوية. يمين الخط: السجلات العربية أقل اكتمالاً.",l_refs:"بلا مراجع",l_orcid:"بلا ORCID",
-c3_h:"هل تُضعف البيانات الناقصة الترشيحات؟",c3_s:"قيمة recall@10 للمؤلفين الذين تفتقد جميع أبحاثهم حقلاً معيّناً، مقابل مؤلفين مماثلين لهم طول سجل النشر نفسه وعدد المجلات الجديدة نفسه.",
+s_h:"نتائج الدراسة: الأبحاث العربية مفهرسة، لكن وصفها ناقص",s_p:"عالجنا نسخة OpenAlex الكاملة الصادرة في 14 أكتوبر 2026 (464.8 مليون سجل، 693 GB) على حاسوب محمول واحد باستخدام PySpark، وقارنّا الأبحاث المكتوبة بالعربية بأبحاث بلغات أخرى من السنة والمجال ونوع الوثيقة ونوع المصدر والمجموعة نفسها.",
+kp1:"أبحاث عربية بلا مراجع",kp1s:"مقابل 66.1% في الأبحاث المقارنة",kp2:"أبحاث عربية بلا ORCID",kp2s:"مقابل 48.0% في الأبحاث المقارنة",kp3:"نموذج الدراسة (recall@10)",kp3s:"مقابل 0.039 للأكثر شيوعاً (7 أضعاف)",kp4:"النموذج الموسّع (recall@10)",
+c1_h:"البيانات الوصفية المفقودة: العربية مقابل اللغات الأخرى",c1_s:"نسبة الأبحاث التي ينقصها كل حقل. أُعيد وزن اللغات الأخرى لتطابق توزيع الأبحاث العربية من حيث السنة والمجال والنوع والمصدر.",
+arabic:"العربية",others:"لغات أخرى بالتركيبة نفسها",others2:"لغات أخرى",
+c2_h:"العربية مقارنة بـ 15 لغة كبيرة",c2_s:"الفجوة المعدّلة بالنقاط المئوية. بعد خط الصفر تكون السجلات العربية أقل اكتمالاً.",l_refs:"الفجوة في المراجع",l_orcid:"الفجوة في ORCID",
+c3_h:"هل يُضعف نقص البيانات الوصفية جودة الترشيحات؟",c3_s:"قيمة recall@10 للمؤلفين الذين تفتقد جميع أبحاثهم حقلاً معيّناً، مقابل مؤلفين مماثلين لهم طول سجل النشر نفسه وعدد المجلات الجديدة نفسه.",
 incomplete:"الحقل مفقود في كل الأبحاث",complete:"مؤلفون مماثلون مكتملو البيانات",
 c3_n:"جاءت نتيجة ORCID في الاتجاه المعاكس. وأظهر اختبار لاحق (notebook 09) أن النشر بغير العربية لا يفسّرها، وأن نحو 38% من الفجوة يعود إلى انتقال هؤلاء المؤلفين إلى مجلات أندر، فيما يبقى الباقي دون تفسير.",
 c4_h:"أين تتركّز الأبحاث العربية",c4_s:"نسبة الأبحاث حسب المجال. تتركّز الأبحاث العربية في العلوم الاجتماعية والإنسانيات.",
-m_h:"كيف بُنيت الأداة",m_p:"كل خطوة عبارة عن Jupyter notebook شُغّل محلياً باستخدام PySpark، والأرقام في هذه الصفحة مأخوذة من ملفات نتائجها.",
+m_h:"منهجية العمل وبناء النموذج",m_p:"كل خطوة عبارة عن Jupyter notebook شُغّل محلياً باستخدام PySpark، والأرقام في هذه الصفحة مأخوذة من ملفات نتائجها.",
 st1:"معالجة على دفعات (ETL)",st1p:"نُزّل 1,898 ملف Parquet على 212 دفعة، وصُغّرت إلى جدول حجمه 9.2 GB لكل الأبحاث، إضافة إلى السجلات الكاملة لـ 4.7 مليون بحث مرتبط بالمنطقة العربية.",
 st2:"مقارنة مضبوطة",st2p:"توحيد مباشر (Direct standardisation) على طبقات السنة والمجال والنوع ونوع المصدر والمجموعة، مع خمسة اختبارات حساسية.",
-st3:"التفاعلات",st3p:"أزواج (مؤلف، مجلة): 728 ألفاً للمجلات العربية، و9.8 مليون لكل المجلات التي نشر فيها مؤلفون من مؤسسات عربية.",
+st3:"9.8 مليون تفاعل",st3p:"أزواج (مؤلف، مجلة): 728 ألفاً للمجلات العربية، و9.8 مليون لكل المجلات التي نشر فيها مؤلفون من مؤسسات عربية.",
 st4:"الترشيح التعاوني",st4p:"نموذج ALS بالتغذية الضمنية (rank 64، α = 40)، اختير على فترة تحقق منفصلة واختُبر على 2023–2026 لكلا النموذجين.",
-st5e:"PWA",st5:"هذا التطبيق",st5p:"أُعيد تدريب النموذجين على كل السنوات. يتحوّل ملفك إلى متّجه داخل المتصفح بمعادلة النموذج نفسها، ويعمل التطبيق دون اتصال بعد تثبيته.",
-lim_h:"ما لا تستطيع هذه الأداة إخبارك به",lim1:"تقترح الأداة أين نشر باحثون لهم سجل مشابه، ولا تحكم أي مجلة أفضل. تحقّق بنفسك من نطاق المجلة وفهرستها ورسومها.",
+st5:"تطبيق ويب قابل للتثبيت",st5p:"أُعيد تدريب النموذجين على كل السنوات. يتحوّل ملفك إلى متّجه داخل المتصفح بمعادلة النموذج نفسها، ويعمل التطبيق دون اتصال بعد تثبيته.",
+lim_h:"القيود: ما لا تستطيع هذه الأداة إخبارك به",lim1:"تقترح الأداة أين نشر باحثون لهم سجل مشابه، ولا تحكم أي مجلة أفضل. تحقّق بنفسك من نطاق المجلة وفهرستها ورسومها.",
 lim2:"تعرف الأداة ما سجّله OpenAlex حتى أكتوبر 2026 فقط. ويُحدَّد المؤلفون آلياً، لذا قد يظهر الشخص الواحد في أكثر من سجل، وقد يشترك أكثر من شخص في الاسم نفسه.",
-lim3:"تصف بطاقة الجودة السجلات في OpenAlex، وقد تمتلك المجلة مراجع أو ملخصات لم تصل إلى OpenAlex.",
+lim3:"تصف بطاقة المجلة السجلات في OpenAlex، وقد تمتلك المجلة مراجع أو ملخصات لم تصل إلى OpenAlex.",
 lim4:"يشمل النموذج الموسّع الأبحاث التي لها مؤلف واحد على الأقل من مؤسسة عربية، أو المكتوبة بالعربية. أما الباحثون الذين لم ينشروا من مؤسسة عربية فليسوا فيه.",
-foot0:"أ. إسماعيل زماعره",foot1:"ماجستير الذكاء الاصطناعي · جامعة فلسطين الأهلية · مساق تحليل البيانات الضخمة (700201)، بإشراف د. إيما قمصية",foot2:"البيانات: نسخة OpenAlex بتاريخ 2026-10-14 (CC0)",
-works:"بحث",authors:"مؤلف",refs:"المراجع",abstract:"الملخص",orcid:"ORCID",inst:"المؤسسة",
-because:"قريبة من",loading:"جارٍ البحث…",nores:"لا توجد نتائج",years:"سنوات النشر",main_field:"المجال الرئيسي",history:"نشر في",
-openalex:"عرض في OpenAlex",similar:"مجلات قريبة منها",avg:"المتوسط",adv_h:"ما الذي يمكن لهيئة التحرير فعله",
+foot_tag:"ترشيح مجلات مبني على الأدلة · جامعة فلسطين الأهلية",foot1:"ماجستير الذكاء الاصطناعي · مساق تحليل البيانات الضخمة (700201) · بإشراف د. إيما قمصية",
+works:"بحث",authors:"باحث",refs:"المراجع",abstract:"الملخص",orcid:"ORCID",inst:"المؤسسة",because:"قريبة من",loading:"جارٍ البحث…",nores:"لا توجد نتائج",
+years:"سنوات النشاط",openalex:"فتح في OpenAlex",similar:"مجلات مشابهة في المجال والباحثين",avg:"المتوسط",adv_h:"ما يمكن لهيئة التحرير فعله",
 adv_refs:"إيداع قوائم المراجع مع كل DOI في Crossref.",adv_abs:"إيداع الملخصات مع البيانات الوصفية للمقالات.",adv_orcid:"مطالبة المؤلفين بمعرّف ORCID وإيداعه مع كل مقال.",adv_inst:"كتابة اسم المؤسسة كاملاً بالإنجليزية لكل مؤلف.",adv_ok:"سجلات هذه المجلة أكمل من المتوسط في الحقول الأربعة جميعها.",
-nofield:"بلا مجال",lang_label:"English",papers:"بحث",ar_share:"بالعربية",nohist:"ليس لهذا الباحث أبحاث في مجلات هذا النموذج. جرّب النموذج الآخر من الأعلى.",
-other_f:"مجالات أخرى",mapready:"كل نقطة تمثّل مجلة، ولونها يدل على مجالها الرئيسي كما في المفتاح أعلاه. المجلات المتقاربة تشترك في المؤلفين. اضغط على أي نقطة لعرض بطاقتها.",
-descA:"نموذج الدراسة: 3,793 مجلة نشرت أبحاثاً باللغة العربية. recall@10 = 0.275.",descB:"النموذج الموسّع: 41,123 مجلة بكل اللغات نشر فيها مؤلفون من مؤسسات عربية. recall@10 = 0.142.",
-loadingModel:"جارٍ تحميل النموذج…",arabic_share:"نسبة الأبحاث العربية",unknown:"مؤسسة غير معروفة",records:"سجل"
+nofield:"بلا مجال",lang_label:"EN",ar_share:"بالعربية",nohist:"ليس لهذا الباحث أبحاث في مجلات هذا النموذج. جرّب النموذج الآخر من الأعلى.",
+other_f:"تخصصات أخرى",mapready:"كل نقطة تمثّل مجلة، ولونها يدل على مجالها الرئيسي. اضغط على أي نقطة لعرض بطاقتها.",
+descA:"نموذج الدراسة: 3,793 مجلة نشرت أبحاثاً باللغة العربية · recall@10 = 0.275.",descB:"النموذج الموسّع: 41,123 مجلة بكل اللغات نشر فيها مؤلفون من مؤسسات عربية · recall@10 = {B}.",
+loadingModel:"جارٍ تحميل النموذج…",arabic_share:"نسبة الأبحاث بالعربية",unknown:"مؤسسة غير معروفة",history:"المجلات التي نشر فيها سابقاً",
+match:"تطابق",sim:"تشابه",total_works:"إجمالي الأبحاث",contributors:"عدد الباحثين المساهمين",completeness:"اكتمال البيانات الوصفية",
+below:"أقل من المتوسط",kpBs:"مقابل {P} للأكثر شيوعاً ({X} أضعاف)",remove:"إزالة",fewer:"أقل",more:"أكثر",close:"إغلاق",theme:"الوضع الداكن / الفاتح"
 },en:{}};
-const FIELD_AR={"Social Sciences":"العلوم الاجتماعية","Arts and Humanities":"الفنون والإنسانيات","Business, Management and Accounting":"الأعمال والإدارة والمحاسبة","Psychology":"علم النفس","Economics, Econometrics and Finance":"الاقتصاد والمالية","Medicine":"الطب","Computer Science":"علوم الحاسوب","Health Professions":"المهن الصحية","Agricultural and Biological Sciences":"العلوم الزراعية والبيولوجية","Environmental Science":"علوم البيئة","Engineering":"الهندسة","Decision Sciences":"علوم القرار","Mathematics":"الرياضيات","Neuroscience":"علم الأعصاب","Earth and Planetary Sciences":"علوم الأرض والكواكب","Biochemistry, Genetics and Molecular Biology":"الكيمياء الحيوية والوراثة","Energy":"الطاقة","Materials Science":"علوم المواد","Physics and Astronomy":"الفيزياء والفلك","Dentistry":"طب الأسنان","Immunology and Microbiology":"المناعة والأحياء الدقيقة","Chemistry":"الكيمياء","Nursing":"التمريض","Pharmacology, Toxicology and Pharmaceutics":"علم الأدوية والسموم","Chemical Engineering":"الهندسة الكيميائية","Veterinary":"الطب البيطري"};
+const FIELD_AR={"Social Sciences":"العلوم الاجتماعية","Arts and Humanities":"الآداب والعلوم الإنسانية","Business, Management and Accounting":"الأعمال والإدارة والمحاسبة","Psychology":"علم النفس","Economics, Econometrics and Finance":"الاقتصاد والمالية","Medicine":"الطب","Computer Science":"علوم الحاسوب","Health Professions":"المهن الصحية","Agricultural and Biological Sciences":"العلوم الزراعية والبيولوجية","Environmental Science":"علوم البيئة","Engineering":"الهندسة","Decision Sciences":"علوم القرار","Mathematics":"الرياضيات","Neuroscience":"علم الأعصاب","Earth and Planetary Sciences":"علوم الأرض والكواكب","Biochemistry, Genetics and Molecular Biology":"الكيمياء الحيوية والوراثة","Energy":"الطاقة","Materials Science":"علوم المواد","Physics and Astronomy":"الفيزياء والفلك","Dentistry":"طب الأسنان","Immunology and Microbiology":"المناعة والأحياء الدقيقة","Chemistry":"الكيمياء","Nursing":"التمريض","Pharmacology, Toxicology and Pharmaceutics":"علم الأدوية والسموم","Chemical Engineering":"الهندسة الكيميائية","Veterinary":"الطب البيطري"};
 const LANG_AR={en:"الإنجليزية",es:"الإسبانية",fr:"الفرنسية",de:"الألمانية",pt:"البرتغالية",ru:"الروسية",zh:"الصينية",ja:"اليابانية",ko:"الكورية",tr:"التركية",id:"الإندونيسية",it:"الإيطالية",nl:"الهولندية",pl:"البولندية",uk:"الأوكرانية"};
 const LANG_EN={en:"English",es:"Spanish",fr:"French",de:"German",pt:"Portuguese",ru:"Russian",zh:"Chinese",ja:"Japanese",ko:"Korean",tr:"Turkish",id:"Indonesian",it:"Italian",nl:"Dutch",pl:"Polish",uk:"Ukrainian"};
 const EN_EXTRA={works:"works",authors:"authors",refs:"References",abstract:"Abstract",orcid:"ORCID",inst:"Institution",because:"close to",loading:"Searching…",nores:"No results",
-years:"Years",main_field:"Main field",history:"Published in",openalex:"Open in OpenAlex",similar:"Journals close to it",avg:"average",adv_h:"What the editors could do",
+years:"Years active",openalex:"Open in OpenAlex",similar:"Similar journals by field and authors",avg:"average",adv_h:"What the editors could do",
 adv_refs:"Deposit reference lists with every DOI at Crossref.",adv_abs:"Deposit abstracts with the article metadata.",adv_orcid:"Ask authors for their ORCID iD and deposit it with each article.",
-adv_inst:"Give each author’s institution in full, in English.",adv_ok:"This journal’s records are more complete than average on all four fields.",nofield:"No field",lang_label:"العربية",
-papers:"works",ar_share:"in Arabic",nohist:"This researcher has no works in this model’s journals. Try the other model above.",other_f:"Other fields",
-mapready:"Each dot is a journal, coloured by its main field as in the key above. Journals close together share authors. Click any dot to open its card.",
-descA:"Study model: 3,793 journals that published Arabic-language works. recall@10 = 0.275.",descB:"Wider model: 41,123 journals in any language used by authors at Arab institutions. recall@10 = 0.142.",
-loadingModel:"Loading the model…",arabic_share:"Share in Arabic",unknown:"institution not known",records:"records"};
-document.querySelectorAll("[data-t]").forEach(e=>T.en[e.dataset.t]=e.textContent);
+adv_inst:"Give each author’s institution in full, in English.",adv_ok:"This journal’s records are more complete than average on all four fields.",nofield:"No field",lang_label:"ع",
+ar_share:"in Arabic",nohist:"This researcher has no works in this model’s journals. Try the other model above.",other_f:"Other fields",
+mapready:"Each dot is a journal, coloured by its main field. Click any dot to open its card.",
+descA:"Study model: 3,793 journals that published Arabic-language works · recall@10 = 0.275.",descB:"Wider model: 41,123 journals in any language used by authors at Arab institutions · recall@10 = {B}.",
+loadingModel:"Loading the model…",arabic_share:"Share in Arabic",unknown:"institution not known",history:"Previously published in",
+match:"match",sim:"similarity",total_works:"Total works",contributors:"Contributing authors",completeness:"Metadata completeness",below:"below average",
+kpBs:"vs {P} for popularity ({X}×)",remove:"remove",fewer:"fewer",more:"more",close:"Close",theme:"Dark / light"};
+document.querySelectorAll("[data-t]").forEach(e=>{if(!(e.dataset.t in T.en))T.en[e.dataset.t]=e.textContent});
 document.querySelectorAll("[data-tp]").forEach(e=>T.en[e.dataset.tp]=e.placeholder);
 Object.assign(T.en,EN_EXTRA);
-let L="en"; try{L=localStorage.getItem("ajc-lang")||((navigator.language||"").startsWith("ar")?"ar":"en")}catch(e){}
+let L="ar"; try{L=localStorage.getItem("sanad-lang")||localStorage.getItem("ajc-lang")||"ar"}catch(e){}
 const t=k=>(T[L][k]??T.en[k]??k);
 const fieldName=f=>!f?t("nofield"):(L==="ar"?(FIELD_AR[f]||f):f);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=n=>n==null?"–":Number(n).toLocaleString("en-US");
 const $=id=>document.getElementById(id);
+const ic=(n,c="w-4 h-4")=>ICONS[n].replace("<svg",`<svg class="${c}" aria-hidden="true"`);
+const isMobile=()=>matchMedia("(max-width: 1023px)").matches;
+
+/* ---------- wider-model numbers (results/11_wider_model) ---------- */
+const WIDER={recall:"0.145",pop:"0.054",lift:"2.7"};
 
 /* ---------- study charts (results/04, 07, 08, 09) ---------- */
-const GAP=[["l_refs",91.9,66.1],["abstract",45.7,31.2],["inst",62.2,52.2],["l_orcid",95.3,48.0]];
+const GAP=[["refs",91.9,66.1],["abstract",45.7,31.2],["inst",62.2,52.2],["orcid",95.3,48.0]];
 const BYLANG=[["en",34.2,54.2],["es",19.7,49.6],["fr",15.0,32.8],["de",5.9,28.5],["pt",24.3,62.5],["ru",1.3,27.1],["zh",-6.0,2.9],["ja",-4.0,2.7],["ko",-0.2,10.7],["tr",33.6,74.6],["id",19.6,38.5],["it",7.7,37.8],["nl",1.6,27.4],["pl",26.4,66.3],["uk",8.4,47.9]];
 const H3=[["refs",0.2622,0.3051],["abstract",0.2332,0.2876],["orcid",0.2812,0.1851]];
 const FIELDS=[["Social Sciences",38.6,13.5],["Arts and Humanities",22.5,8.3],["Business, Management and Accounting",8.9,3.0],["Psychology",6.3,2.4],["Medicine",3.4,11.4],["Engineering",1.5,9.6],["Physics and Astronomy",0.2,10.4]];
-function renderCharts(){
-  const lbl={l_refs:L==="ar"?"بلا مراجع":"No references",abstract:L==="ar"?"بلا ملخص":"No abstract",inst:L==="ar"?"بلا مؤسسة":"No institution",l_orcid:L==="ar"?"بلا ORCID":"No ORCID"};
-  const pair=(name,rows,max)=>`<div class="pair"><div class="nm">${name}</div>${rows.map(([lab,v,col,txt])=>`<div class="r"><span>${lab}</span><span class="t"><i style="width:${v/max*100}%;background:${col}"></i></span><b>${txt}</b></div>`).join("")}</div>`;
-  $("gapChart").innerHTML=GAP.map(([k,a,o])=>pair(lbl[k],[[L==="ar"?"العربية":"Arabic",a,"var(--pink)",a+"%"],[L==="ar"?"لغات أخرى":"Others",o,"var(--sky)",o+"%"]],100)).join("");
-  const lo=-10,hi=80,pos=v=>((v-lo)/(hi-lo)*100);
-  $("langChart").innerHTML=[...BYLANG].sort((a,b)=>b[2]-a[2]).map(([c,r,o])=>{const a=Math.min(pos(r),pos(o)),b=Math.max(pos(r),pos(o));
-    return `<div class="lg"><span>${L==="ar"?LANG_AR[c]:LANG_EN[c]}</span><span class="ax" style="--z:${pos(0)}%"><s style="left:${a}%;width:${b-a}%"></s><i style="left:${pos(r)}%;background:var(--sky)"></i><i style="left:${pos(o)}%;background:var(--pink)"></i></span></div>`}).join("")
-    +`<div class="lg"><span></span><span class="ax" style="--z:${pos(0)}%;font-size:11px;color:var(--mute)"><span style="position:absolute;left:${pos(0)}%;margin-left:4px">0</span><span style="position:absolute;left:${pos(50)}%">50</span></span></div>`;
-  const nm={refs:L==="ar"?"المراجع":"References",abstract:L==="ar"?"الملخص":"Abstract",orcid:"ORCID"};
-  $("h3Chart").innerHTML=H3.map(([k,i,c])=>pair(nm[k],[[L==="ar"?"ناقصة":"incomplete",i,"var(--pink)",i.toFixed(3)],[L==="ar"?"مكتملة":"complete",c,"var(--good)",c.toFixed(3)]],0.35)).join("");
-  $("fieldChart").innerHTML=FIELDS.map(([f,a,o])=>pair(fieldName(f),[[L==="ar"?"العربية":"Arabic",a,"var(--pink)",a+"%"],[L==="ar"?"أخرى":"Others",o,"var(--sky)",o+"%"]],40)).join("");
+function columns(groups,max,fmtv,colA,colB,nameA,nameB){
+  // grouped vertical bars, values printed above each bar
+  return `<div class="cols">${groups.map(([lab,a,b])=>`<div class="colg"><div class="colbars">
+    <div class="colw" data-tip="${esc(lab)} · ${esc(nameA)}: ${fmtv(a)}"><span>${fmtv(a)}</span><i class="${colA}" style="height:${a/max*100}%"></i></div>
+    <div class="colw" data-tip="${esc(lab)} · ${esc(nameB)}: ${fmtv(b)}"><span>${fmtv(b)}</span><i class="${colB}" style="height:${b/max*100}%"></i></div>
+  </div><div class="collab">${esc(lab)}</div></div>`).join("")}</div>`;
 }
+function renderCharts(){
+  const lb={refs:t("refs"),abstract:t("abstract"),inst:t("inst"),orcid:"ORCID"};
+  const pct=v=>v.toFixed(1)+"%";
+  $("gapChart").innerHTML=columns(GAP.map(([k,a,o])=>[lb[k],a,o]),100,pct,"bg-accent","bg-sky",t("arabic"),t("others"));
+  const lo=-10,hi=80,pos=v=>((v-lo)/(hi-lo)*100);
+  const ticks=[0,20,40,60,80];
+  $("langChart").innerHTML=`<div class="dumb">${[...BYLANG].sort((a,b)=>b[2]-a[2]).map(([c,r,o])=>{const a=Math.min(pos(r),pos(o)),b=Math.max(pos(r),pos(o));const nm=L==="ar"?LANG_AR[c]:LANG_EN[c];
+    return `<div class="drow" data-tip="${esc(nm)} · ${t("refs")}: ${r>0?"+":""}${r} · ORCID: ${o>0?"+":""}${o}"><span class="dl">${esc(nm)}</span><span class="dax" dir="ltr" style="--z:${pos(0)}%"><s style="left:${a}%;width:${b-a}%"></s><i class="bg-sky" style="left:${pos(r)}%"></i><i class="bg-accent" style="left:${pos(o)}%"></i></span></div>`}).join("")}
+    <div class="drow"><span class="dl"></span><span class="dax dticks" dir="ltr">${ticks.map(v=>`<b style="left:${pos(v)}%">${v}</b>`).join("")}</span></div></div>`;
+  $("h3Chart").innerHTML=columns(H3.map(([k,i,c])=>[lb[k],i,c]),0.35,v=>v.toFixed(3),"bg-accent","bg-good",t("incomplete"),t("complete"));
+  $("fieldChart").innerHTML=`<div class="hbars">${FIELDS.map(([f,a,o])=>`<div class="hrow"><span class="hl">${esc(fieldName(f))}</span><div class="hb">
+    <div data-tip="${esc(fieldName(f))} · ${t("arabic")}: ${a}%"><i class="bg-accent" style="width:${a/40*100}%"></i><b>${a}%</b></div>
+    <div data-tip="${esc(fieldName(f))} · ${t("others2")}: ${o}%"><i class="bg-sky" style="width:${o/40*100}%"></i><b>${o}%</b></div></div></div>`).join("")}</div>`;
+  $("kpB").textContent=WIDER.recall;$("kpBs").textContent=t("kpBs").replace("{P}",WIDER.pop).replace("{X}",WIDER.lift);
+}
+/* hover tooltips for chart marks */
+const ctip=$("ctip");
+document.addEventListener("pointerover",e=>{const el=e.target.closest("[data-tip]");if(!el){ctip.style.display="none";return}ctip.textContent=el.dataset.tip;ctip.style.display="block"});
+document.addEventListener("pointermove",e=>{if(ctip.style.display!=="block")return;const w=ctip.offsetWidth;ctip.style.left=Math.max(8,Math.min(innerWidth-w-8,e.clientX-w/2))+"px";ctip.style.top=(e.clientY-ctip.offsetHeight-12)+"px"});
+document.addEventListener("scroll",()=>ctip.style.display="none",{passive:true});
 
 /* ---------- models ---------- */
 const PAL=["#8fd3ff","#ff5c8a","#ffd166","#6fe3b4","#c3a6ff","#ff9f5a","#5ad1c8"];
-const MODELS={A:{dir:"data/",fig:["3,793","27.5%","7×"]},B:{dir:"data_all/",fig:["41,123","14.2%","2.5×"]}};
+const MODELS={A:{dir:"data/"},B:{dir:"data_all/"}};
 let M="A"; const store={}; let J=null;
 function norm(s){return String(s||"").toLowerCase().normalize("NFKD").replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[\u0622\u0623\u0625]/g,"\u0627").replace(/\u0629/g,"\u0647").replace(/\u0649/g,"\u064A").replace(/[\u0300-\u036f]/g,"")}
 const stripAl=w=>w.startsWith("\u0627\u0644")&&w.length>3?w.slice(2):w;
@@ -490,7 +406,7 @@ async function loadModel(key){
   S.key=S.rows.map(r=>norm(r.name)); S.byId=new Map(S.rows.map(r=>[r.id,r.i]));
   const q=["refs","abstract","orcid","institution"];S.avg={};for(const k of q){const v=S.rows.map(r=>r[k]).filter(x=>x!=null);S.avg[k]=v.reduce((a,b)=>a+b,0)/v.length}
   const cnt={};S.rows.forEach(r=>{if(r.field)cnt[r.field]=(cnt[r.field]||0)+r.authors});S.topFields=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,6).map(x=>x[0]);
-  S.color=r=>{const i=S.topFields.indexOf(r.field);return i<0?"#5d7c9c":PAL[i]};
+  S.color=r=>{const i=S.topFields.indexOf(r.field);return i<0?"#7f93a8":PAL[i]};
   S.xy=new Float32Array(S.n*2);S.rows.forEach((r,i)=>{S.xy[i*2]=r.x;S.xy[i*2+1]=r.y});
   const xs=[],ys=[];for(let i=0;i<S.n;i++){xs.push(S.xy[i*2]);ys.push(S.xy[i*2+1])}
   const qu=(a,p)=>{const s=[...a].sort((x,y)=>x-y);return s[Math.floor(p*(s.length-1))]};S.box=[qu(xs,.005),qu(xs,.995),qu(ys,.005),qu(ys,.995)];
@@ -515,56 +431,72 @@ function recommend(hist,sameField){
 /* ---------- maps and colour key ---------- */
 function renderKey(){
   if(!J)return;
-  $("heroKey").innerHTML=J.topFields.map((f,i)=>`<span><i class="dot" style="background:${PAL[i]}"></i>${esc(fieldName(f))}</span>`).join("")+`<span><i class="dot" style="background:#5d7c9c"></i>${t("other_f")}</span>`;
-  $("mapNote").textContent=t("mapready");
+  $("heroKey").innerHTML=J.topFields.map((f,i)=>`<span class="inline-flex items-center gap-1.5"><i class="dot" style="background:${PAL[i]}"></i>${esc(fieldName(f))}</span>`).join("")+`<span class="inline-flex items-center gap-1.5"><i class="dot" style="background:#7f93a8"></i>${t("other_f")}</span>`;
+  $("mapNote").textContent=t("mapready");$("mapN").textContent=fmt(J.n);
 }
 function drawMap(cv,hl){
   if(!J)return;const r=cv.getBoundingClientRect();if(!r.width)return;const dpr=devicePixelRatio||1;
   cv.width=r.width*dpr;cv.height=r.height*dpr;const g=cv.getContext("2d");g.scale(dpr,dpr);
   const [x0,x1,y0,y1]=J.box,pad=14,W=r.width-2*pad,H=r.height-2*pad;
   const P=i=>[pad+(J.xy[i*2]-x0)/(x1-x0)*W,pad+(1-(J.xy[i*2+1]-y0)/(y1-y0))*H];cv._P=P;
-  const dim=hl&&(hl.a.length||hl.b.length);const big=J.n>10000;
+  const dim=hl&&(hl.a.length||hl.b.length);const big=J.n>10000;const sm=r.width<420?.75:1;
   for(let i=0;i<J.n;i++){const [x,y]=P(i);if(x<0||y<0||x>r.width||y>r.height)continue;const row=J.rows[i];
-    g.globalAlpha=dim?.16:(big?.55:.78);g.fillStyle=J.color(row);g.beginPath();g.arc(x,y,(big?.6:1.2)+Math.log10(1+row.authors)*(big?.5:.9),0,7);g.fill()}
+    g.globalAlpha=dim?.16:(big?.55:.8);g.fillStyle=J.color(row);g.beginPath();g.arc(x,y,((big?.6:1.2)+Math.log10(1+row.authors)*(big?.5:.9))*sm,0,7);g.fill()}
   g.globalAlpha=1;
   if(hl){const mark=(arr,col)=>arr.forEach(i=>{const [x,y]=P(i);g.fillStyle=col;g.strokeStyle="#0a2540";g.lineWidth=2;g.beginPath();g.arc(x,y,5.5,0,7);g.fill();g.stroke()});
     g.strokeStyle="rgba(255,255,255,.35)";g.lineWidth=1;hl.b.forEach(i=>{const n=hl.near?.[i];if(n==null)return;const [a,b]=P(i),[c,d]=P(n);g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke()});
     mark(hl.b,"#ff5c8a");mark(hl.a,"#ffffff")}
 }
 const heroCv=$("map"),tip=$("tip");
-function nearest(cv,ev){const r=cv.getBoundingClientRect(),mx=ev.clientX-r.left,my=ev.clientY-r.top;let bi=-1,bd=144;for(let i=0;i<J.n;i++){const [x,y]=cv._P(i);const d=(x-mx)**2+(y-my)**2;if(d<bd){bd=d;bi=i}}return [bi,mx,my]}
+function nearest(cv,ev){const r=cv.getBoundingClientRect(),mx=ev.clientX-r.left,my=ev.clientY-r.top;let bi=-1,bd=196;for(let i=0;i<J.n;i++){const [x,y]=cv._P(i);const d=(x-mx)**2+(y-my)**2;if(d<bd){bd=d;bi=i}}return [bi,mx,my]}
 heroCv.addEventListener("mousemove",ev=>{if(!J)return;const [i,mx,my]=nearest(heroCv,ev);if(i<0){tip.style.display="none";return}
   const row=J.rows[i];tip.innerHTML=`<b>${esc(row.name)}</b><br>${esc(fieldName(row.field))} · ${fmt(row.authors)} ${t("authors")}`;tip.style.display="block";
-  tip.style.left=Math.min(mx+12,heroCv.clientWidth-270)+"px";tip.style.top=(my+12)+"px"});
+  tip.style.left=Math.max(4,Math.min(mx+12,heroCv.clientWidth-250))+"px";tip.style.top=(my+12)+"px"});
 heroCv.addEventListener("mouseleave",()=>tip.style.display="none");
-heroCv.addEventListener("click",ev=>{if(!J)return;const [i]=nearest(heroCv,ev);if(i>=0){showCard(i);$("journal").scrollIntoView()}});
-const state={a:null,aRow:null,n:[]};
-function drawAll(){drawMap(heroCv,null);drawMap($("amap"),state.aMap||{a:[],b:[]});drawMap($("nmap"),state.nMap||{a:[],b:[]})}
-const ro=new ResizeObserver(()=>drawAll());ro.observe($("heroMap"));ro.observe($("amap"));ro.observe($("nmap"));
+heroCv.addEventListener("click",ev=>{if(!J)return;const [i]=nearest(heroCv,ev);if(i>=0)openCard(i)});
+const state={a:null,n:[],tab:"a",map:{a:[],b:[]}};
+function drawAll(){drawMap(heroCv,null);drawMap($("rmap"),state.map)}
+const ro=new ResizeObserver(()=>drawAll());ro.observe($("heroMap"));ro.observe($("rmap"));
 
 /* ---------- recommendations ---------- */
-function qbars(row){return `<div class="q">${[["refs","refs"],["abstract","abstract"],["orcid","orcid"],["institution","inst"]].map(([k,l])=>`<div>${t(l)} ${row[k]==null?"–":Math.round(row[k])+"%"}<s><i style="width:${row[k]||0}%"></i></s></div>`).join("")}</div>`}
-function renderRecs(box,recs){
+function qmini(row){return `<div class="qrow">${[["refs","refs"],["abstract","abstract"],["orcid","orcid"],["institution","inst"]].map(([k,l])=>{const v=row[k],lowc=v!=null&&v<J.avg[k];
+  return `<div data-tip="${t(l)}: ${v==null?"–":v.toFixed(1)+"%"} · ${t("avg")} ${J.avg[k].toFixed(1)}%"><span>${t(l)} <b class="${lowc?"text-bad":""}" dir="ltr">${v==null?"–":Math.round(v)+"%"}</b></span><s><i class="${lowc?"bg-accent":"bg-good"}" style="width:${v||0}%"></i></s></div>`}).join("")}</div>`}
+function renderRecs(recs){
+  const box=$("recs");
   if(!recs.length){box.innerHTML=`<div class="empty">${t("nores")}</div>`;return}
   const top=recs[0].s||1;
-  box.innerHTML=recs.map((r,ix)=>{const row=J.rows[r.i],pct=Math.max(4,Math.round(r.s/top*100));return `<article class="rec"><span class="k">${ix+1}</span>
-    <div><h3><button type="button" data-card="${r.i}">${esc(row.name)}</button></h3>
-    <div class="meta">${esc(fieldName(row.field))} · ${fmt(row.works)} ${t("works")} · ${fmt(row.authors)} ${t("authors")}${row.arabic_share!=null?` · ${Math.round(row.arabic_share)}% ${t("ar_share")}`:""}</div>
-    ${r.near!=null?`<div class="why">${t("because")} <b>${esc(J.rows[r.near].name)}</b></div>`:""}${qbars(row)}</div>
-    <div class="match"><b>${pct}%</b><i style="width:${pct}%"></i></div></article>`}).join("");
+  box.innerHTML=recs.map((r,ix)=>{const row=J.rows[r.i],pct=Math.max(4,Math.round(r.s/top*100));return `<article class="card p-4 md:p-5">
+    <div class="flex items-start gap-3 md:gap-4">
+      <span class="rank">${ix+1}</span>
+      <div class="flex-1 min-w-0">
+        <h3 class="text-[16px] md:text-[18px] font-semibold leading-snug"><button type="button" class="lnk text-start" data-card="${r.i}">${esc(row.name)}</button></h3>
+        <div class="mt-1.5 flex flex-wrap items-center gap-2 text-[12px] md:text-[13px] text-mute">
+          <span class="pill">${esc(fieldName(row.field))}</span>
+          <span class="whitespace-nowrap"><span dir="ltr">${fmt(row.works)}</span> ${t("works")}</span><span>·</span><span class="whitespace-nowrap"><span dir="ltr">${fmt(row.authors)}</span> ${t("authors")}</span>${row.arabic_share!=null?`<span>·</span><span class="whitespace-nowrap"><span dir="ltr">${Math.round(row.arabic_share)}%</span> ${t("ar_share")}</span>`:""}
+        </div>
+      </div>
+      <div class="w-20 md:w-36 shrink-0 text-end" data-tip="${t("match")}: ${pct}%"><span class="text-[12px] text-mute">${t("match")} <b class="text-ink" dir="ltr">${pct}%</b></span><s class="mbar"><i style="width:${pct}%"></i></s></div>
+    </div>
+    <div class="mt-3 pt-3 border-t border-line flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      ${r.near!=null?`<div class="text-[12px] md:text-[13px] text-mute min-w-0">${t("because")}: <button type="button" class="lnk font-semibold text-ink" data-card="${r.near}">${esc(J.rows[r.near].name)}</button></div>`:"<div></div>"}
+      ${qmini(row)}
+    </div></article>`}).join("");
 }
-document.addEventListener("click",e=>{const b=e.target.closest("[data-card]");if(b){showCard(+b.dataset.card);$("journal").scrollIntoView()}});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-card]");if(b){e.preventDefault();closeSheet();openCard(+b.dataset.card)}});
 
 /* ---------- author directory (split into small files) ---------- */
 const shardCache=new Map(),chunkCache=new Map();let DM=null;
-const hexk=(w,L)=>[...w.slice(0,L)].map(c=>c.codePointAt(0).toString(16)).join("_");
-async function shardKey(w){if(!DM)DM=await getJSON("dir/meta.json");const sp=new Set(DM.split);let L=2;
-  while(true){if(w.length<L)return hexk(w,w.length)+"$";const k=hexk(w,L);if(!sp.has(k))return k;L++}}
+const hexk=(w,L2)=>[...w.slice(0,L2)].map(c=>c.codePointAt(0).toString(16)).join("_");
+async function shardKey(w){if(!DM)DM=await getJSON("dir/meta.json");const sp=new Set(DM.split);let L2=2;
+  while(true){if(w.length<L2)return hexk(w,w.length)+"$";const k=hexk(w,L2);if(!sp.has(k))return k;L2++}}
 async function shard(k){if(!shardCache.has(k))shardCache.set(k,getJSON("dir/n_"+k+".json").catch(()=>[]));return shardCache.get(k)}
 async function chunk(row){if(!DM)DM=await getJSON("dir/meta.json");const c=Math.floor(row/DM.chunk);if(!chunkCache.has(c))chunkCache.set(c,getJSON("dir/c"+c+".json"));return (await chunkCache.get(c))[row%DM.chunk]}
 function suggest(input,box,items,onPick){
   let on=-1,seq=0;
-  const show=list=>{on=-1;if(!list.length){box.style.display="none";return}box.innerHTML=list.map((x,i)=>`<button type="button" role="option" data-i="${i}"><span>${esc(x.label)}</span><small>${esc(x.note||"")}</small>${x.sub?`<span class="sub">${esc(x.sub)}</span>`:""}</button>`).join("");box.style.display="block";box._list=list};
+  const show=list=>{on=-1;if(!list.length){box.style.display="none";return}box.innerHTML=list.map((x,i)=>`<button type="button" role="option" data-i="${i}">
+    <span class="flex items-center gap-2 min-w-0">${ic(x.icon||"user","w-4 h-4 shrink-0 text-mute")}<b class="font-semibold truncate">${esc(x.label)}</b>${x.sub?`<span class="text-mute truncate hidden sm:inline">${esc(x.sub)}</span>`:""}</span>
+    <span class="flex items-center gap-3 shrink-0 text-mute"><span>${esc(x.note||"")}</span>${x.id?`<span class="font-mono text-[12px]" dir="ltr">${esc(x.id)}</span>`:""}</span>
+    ${x.sub?`<span class="text-mute text-[12px] truncate sm:hidden basis-full">${esc(x.sub)}</span>`:""}</button>`).join("");box.style.display="block";box._list=list};
   input.addEventListener("input",async()=>{const my=++seq;const list=await items(input.value,l=>{if(my===seq)show(l)});if(my===seq)show(list)});
   input.addEventListener("keydown",e=>{const bs=[...box.querySelectorAll("button")];if(!bs.length)return;
     if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();on=(on+(e.key==="ArrowDown"?1:-1)+bs.length)%bs.length;bs.forEach((b,i)=>b.classList.toggle("on",i===on))}
@@ -573,83 +505,121 @@ function suggest(input,box,items,onPick){
   document.addEventListener("click",e=>{if(!box.contains(e.target)&&e.target!==input)box.style.display="none"});
 }
 suggest($("aq"),$("asug"),async(q,partial)=>{
-  const ts=toks(q);if(!ts.length)return[];$("astat").textContent=t("loading");
+  const ts=toks(q);if(!ts.length){$("astat").textContent="";return[]}$("astat").textContent=t("loading");
   const lead=[...ts].sort((a,b)=>b.length-a.length)[0];const rows=await shard(await shardKey(lead));
   const hits=[];for(const r of rows){const n=norm(r[1]);if(ts.every(x=>n.includes(x))){hits.push(r);if(hits.length>=10)break}}
   $("astat").textContent=hits.length?"":t("nores");
-  const base=hits.map(r=>({label:r[1],note:`${fmt(r[2])} ${t("papers")}`,row:r[0]}));partial(base);
+  const base=hits.map(r=>({label:r[1],note:`${fmt(r[2])} ${t("works")}`,row:r[0]}));partial(base);
   const det=await Promise.all(hits.map(r=>chunk(r[0])));
-  return base.map((b,i)=>({...b,sub:(det[i][1]||t("unknown"))+` · ${det[i][2]}% ${t("ar_share")} · OpenAlex ${det[i][0]}`,d:det[i]}));
-},async p=>{$("aq").value=p.label;state.a={name:p.label,d:p.d||await chunk(p.row)};runAuthor()});
+  return base.map((b,i)=>({...b,sub:(det[i][1]||t("unknown"))+` · ${det[i][2]}% ${t("ar_share")}`,id:det[i][0],d:det[i]}));
+},async p=>{$("aq").value=p.label;state.a={name:p.label,d:p.d||await chunk(p.row)};try{localStorage.setItem("sanad-author",JSON.stringify(state.a))}catch(e){}runAuthor()});
 function runAuthor(){
-  if(!state.a||!J)return;const d=state.a.d,flat=M==="A"?d[3]:d[4];const h=[];for(let j=0;j<flat.length;j+=2)if(flat[j]<J.n)h.push([flat[j],flat[j+1]]);
-  $("awho").style.display="block";$("awho").innerHTML=`<b>${esc(state.a.name)}</b><p>${esc(d[1]||t("unknown"))} · ${d[2]}% ${t("ar_share")} · <a href="https://openalex.org/${encodeURIComponent(d[0])}" target="_blank" rel="noopener">OpenAlex ${esc(d[0])} ↗</a></p>`;
-  if(!h.length){$("aprof").innerHTML="";$("arecs").innerHTML=`<div class="empty">${t("nohist")}</div>`;state.aMap={a:[],b:[]};drawMap($("amap"),state.aMap);return}
-  $("aprof").innerHTML=`<div class="status">${t("history")}:</div><div class="chips">${h.slice(0,12).map(([i,c])=>`<span class="chip"><button type="button" class="lnk" data-card="${i}">${esc(J.rows[i].name)}</button><span class="n">${c}</span></span>`).join("")}</div>`;
-  const recs=recommend(h,$("afield").checked);renderRecs($("arecs"),recs);
-  state.aMap={a:h.map(x=>x[0]),b:recs.map(x=>x.i),near:Object.fromEntries(recs.map(x=>[x.i,x.near]))};drawMap($("amap"),state.aMap);
+  if(state.tab!=="a")return;
+  const who=$("awho");
+  if(!state.a||!J){who.hidden=true;$("recs").innerHTML=`<div class="empty">${t("empty1")}</div>`;state.map={a:[],b:[]};drawMap($("rmap"),state.map);return}
+  const d=state.a.d,flat=M==="A"?d[3]:d[4];const h=[];for(let j=0;j<flat.length;j+=2)if(flat[j]<J.n)h.push([flat[j],flat[j+1]]);
+  who.hidden=false;
+  who.innerHTML=`<div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+    <div class="min-w-0"><div class="flex flex-wrap items-center gap-3"><h3 class="text-[22px] md:text-[26px] font-bold">${esc(state.a.name)}</h3><span class="font-mono text-[12px] bg-soft2 px-2 py-1 rounded-sm" dir="ltr">${esc(d[0])}</span></div>
+    <p class="mt-1 text-[14px] text-mute">${esc(d[1]||t("unknown"))} · ${t("arabic_share")}: <b class="text-ink" dir="ltr">${d[2]}%</b></p></div>
+    <a class="btn-ghost h-11 shrink-0" href="https://openalex.org/${encodeURIComponent(d[0])}" target="_blank" rel="noopener">${ic("external-link","w-4 h-4")}<span>${t("openalex")}</span></a></div>
+    ${h.length?`<div class="mt-4 pt-4 border-t border-line flex flex-wrap items-center gap-2"><span class="text-[13px] text-mute">${t("history")}:</span>${h.slice(0,12).map(([i,c])=>`<button type="button" class="chip" data-card="${i}">${esc(J.rows[i].name)} <span class="font-mono" dir="ltr">(${c})</span></button>`).join("")}</div>`:""}`;
+  if(!h.length){$("recs").innerHTML=`<div class="empty">${t("nohist")}</div>`;state.map={a:[],b:[]};drawMap($("rmap"),state.map);return}
+  const recs=recommend(h,$("samef").checked);renderRecs(recs);
+  state.map={a:h.map(x=>x[0]),b:recs.map(x=>x.i),near:Object.fromEntries(recs.map(x=>[x.i,x.near]))};drawMap($("rmap"),state.map);
 }
-$("afield").addEventListener("change",runAuthor);
 
 /* ---------- new researcher (journals kept by id so they survive a model switch) ---------- */
-const jItems=async q=>{q=norm(q.trim());if(q.length<2||!J)return[];const out=[];for(let i=0;i<J.n&&out.length<10;i++)if(J.key[i].includes(q))out.push({label:J.rows[i].name,note:`${fmt(J.rows[i].works)} ${t("works")}`,sub:fieldName(J.rows[i].field),i});return out};
+const jItems=async q=>{q=norm(q.trim());if(q.length<2||!J)return[];const out=[];for(let i=0;i<J.n&&out.length<10;i++)if(J.key[i].includes(q))out.push({label:J.rows[i].name,note:`${fmt(J.rows[i].works)} ${t("works")}`,sub:fieldName(J.rows[i].field),icon:"book-open",i});return out};
 suggest($("jq"),$("jsug"),jItems,p=>{$("jq").value="";const id=J.rows[p.i].id;if(!state.n.find(x=>x[0]===id))state.n.push([id,1]);runNew()});
 function runNew(){
   try{localStorage.setItem("ajc-new2",JSON.stringify(state.n))}catch(e){}
-  if(!J)return;const h=state.n.map(([id,c])=>[J.byId.get(id),c]).filter(x=>x[0]!=null);
+  if(!J)return;
   $("nchips").innerHTML=state.n.map(([id,c],ix)=>{const i=J.byId.get(id);return `<span class="chip"${i==null?' style="opacity:.5"':""}><button type="button" class="lnk"${i!=null?` data-card="${i}"`:""}>${esc(i!=null?J.rows[i].name:id)}</button>
-    <span class="st"><button type="button" data-dec="${ix}" aria-label="fewer">−</button><span class="n">${c}</span><button type="button" data-inc="${ix}" aria-label="more">+</button></span><button type="button" class="x" data-del="${ix}" aria-label="remove">×</button></span>`}).join("");
-  if(!h.length){$("nrecs").innerHTML=`<div class="empty">${t("empty2")}</div>`;state.nMap={a:[],b:[]};drawMap($("nmap"),state.nMap);return}
-  const recs=recommend(h,$("nfield").checked);renderRecs($("nrecs"),recs);
-  state.nMap={a:h.map(x=>x[0]),b:recs.map(x=>x.i),near:Object.fromEntries(recs.map(x=>[x.i,x.near]))};drawMap($("nmap"),state.nMap);
+    <span class="inline-flex items-center gap-1 ms-1"><button type="button" class="cbtn" data-dec="${ix}" aria-label="${t("fewer")}">${ic("minus","w-3.5 h-3.5")}</button><b class="font-mono text-[12px] min-w-[1.5ch] text-center" dir="ltr">${c}</b><button type="button" class="cbtn" data-inc="${ix}" aria-label="${t("more")}">${ic("plus","w-3.5 h-3.5")}</button></span>
+    <button type="button" class="cbtn" data-del="${ix}" aria-label="${t("remove")}">${ic("x","w-3.5 h-3.5")}</button></span>`}).join("");
+  if(state.tab!=="n")return;
+  const h=state.n.map(([id,c])=>[J.byId.get(id),c]).filter(x=>x[0]!=null);
+  if(!h.length){$("recs").innerHTML=`<div class="empty">${t("empty2")}</div>`;state.map={a:[],b:[]};drawMap($("rmap"),state.map);return}
+  const recs=recommend(h,$("samef").checked);renderRecs(recs);
+  state.map={a:h.map(x=>x[0]),b:recs.map(x=>x.i),near:Object.fromEntries(recs.map(x=>[x.i,x.near]))};drawMap($("rmap"),state.map);
 }
 $("nchips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
-  if(b.dataset.inc){state.n[+b.dataset.inc][1]++;runNew()}else if(b.dataset.dec){const x=state.n[+b.dataset.dec];x[1]=Math.max(1,x[1]-1);runNew()}else if(b.dataset.del){state.n.splice(+b.dataset.del,1);runNew()}});
-$("nfield").addEventListener("change",runNew);
+  if(b.dataset.inc){e.stopPropagation();state.n[+b.dataset.inc][1]++;runNew()}else if(b.dataset.dec){e.stopPropagation();const x=state.n[+b.dataset.dec];x[1]=Math.max(1,x[1]-1);runNew()}else if(b.dataset.del){e.stopPropagation();state.n.splice(+b.dataset.del,1);runNew()}});
 $("nclear").addEventListener("click",()=>{state.n=[];runNew()});
 $("nsample").addEventListener("click",()=>{if(!J)return;state.n=[...J.rows].filter(r=>r.field==="Arts and Humanities").sort((a,b)=>b.authors-a.authors).slice(0,2).map(r=>[r.id,2]);runNew()});
+$("samef").addEventListener("change",()=>state.tab==="a"?runAuthor():runNew());
+function setTab(tb){state.tab=tb;$("tA").classList.toggle("on",tb==="a");$("tN").classList.toggle("on",tb==="n");$("paneA").hidden=tb!=="a";$("paneN").hidden=tb!=="n";
+  $("awho").hidden=tb!=="a"||!state.a;if(tb==="a")runAuthor();else runNew()}
+$("tA").addEventListener("click",()=>setTab("a"));$("tN").addEventListener("click",()=>setTab("n"));
+document.querySelectorAll("[data-go-tab]").forEach(a=>a.addEventListener("click",()=>setTab(a.dataset.goTab)));
 
-/* ---------- journal card ---------- */
-suggest($("cq"),$("csug"),jItems,p=>{$("cq").value=p.label;showCard(p.i)});
+/* ---------- journal card (section on desktop, bottom sheet on phones) ---------- */
+suggest($("cq"),$("csug"),jItems,p=>{$("cq").value=p.label;showCard(p.i);$("journal").scrollIntoView({behavior:"smooth"})});
 let cardId=null;
-function showCard(i){
-  if(!J)return;const r=J.rows[i],k=J.k,Y=J.Y;cardId=r.id;
+function cardHTML(i){
+  const r=J.rows[i],k=J.k,Y=J.Y;
   const sims=[];for(let j=0;j<J.n;j++){if(j===i)continue;let c=0;for(let d=0;d<k;d++)c+=Y[i*k+d]*Y[j*k+d];sims.push([j,c/(J.norm[i]*J.norm[j])])}
   sims.sort((a,b)=>b[1]-a[1]);
   const Q=[["refs","refs","adv_refs"],["abstract","abstract","adv_abs"],["orcid","orcid","adv_orcid"],["institution","inst","adv_inst"]];
   const adv=Q.filter(([q])=>r[q]!=null&&r[q]<J.avg[q]).map(x=>t(x[2]));
-  $("cbox").innerHTML=`<div class="jcard"><div class="panel"><h3>${esc(r.name)}</h3>
-    <div style="color:var(--mute);font-size:14px;margin-top:6px">${t("main_field")}: ${esc(fieldName(r.field))}</div>
-    <div class="jstats"><div><b>${fmt(r.works)}</b><span>${t("works")}</span></div><div><b>${fmt(r.authors)}</b><span>${t("authors")}</span></div><div><b dir="ltr">${r.first_year??"–"}–${r.last_year??"–"}</b><span>${t("years")}</span></div>${r.arabic_share!=null?`<div><b>${Math.round(r.arabic_share)}%</b><span>${t("arabic_share")}</span></div>`:""}</div>
-    <div class="bars">${Q.map(([q,l])=>`<div class="bar"><div class="l"><span>${t(l)}</span><b>${r[q]==null?"–":r[q].toFixed(1)+"%"}</b></div><div class="t"><i style="width:${r[q]||0}%"></i><u style="inset-inline-start:${J.avg[q]}%"></u></div><small>${t("avg")} ${J.avg[q].toFixed(1)}%</small></div>`).join("")}</div>
-    <h3 style="font-size:17px;font-weight:600;margin-top:20px">${t("adv_h")}</h3><ul class="advice">${(adv.length?adv:[t("adv_ok")]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
-    <p style="margin-top:16px"><a href="https://openalex.org/${encodeURIComponent(r.id)}" target="_blank" rel="noopener">${t("openalex")} ↗</a></p></div>
-    <div class="panel side"><h3>${t("similar")}</h3><div class="sim">${sims.slice(0,8).map(([j])=>`<button type="button" data-card="${j}"><span>${esc(J.rows[j].name)}</span><small>${esc(fieldName(J.rows[j].field))}</small></button>`).join("")}</div></div></div>`;
+  const stat=(v,l)=>`<div><b class="block text-[22px] md:text-[28px] font-bold tabular-nums" dir="ltr">${v}</b><span class="text-[12px] md:text-[13px] text-mute">${l}</span></div>`;
+  return `<div class="card p-5 md:p-6">
+    <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+      <div class="min-w-0"><div class="flex flex-wrap items-center gap-2"><span class="pill">${esc(fieldName(r.field))}</span><span class="font-mono text-[12px] text-mute" dir="ltr">OpenAlex: ${esc(r.id)}</span></div>
+      <h3 id="sheetTitle" class="mt-2 text-[22px] md:text-[28px] font-bold leading-tight">${esc(r.name)}</h3></div>
+      <a class="btn-primary shrink-0" href="https://openalex.org/${encodeURIComponent(r.id)}" target="_blank" rel="noopener">${ic("external-link","w-4 h-4")}<span>${t("openalex")}</span></a></div>
+    <div class="mt-5 pt-5 border-t border-line grid grid-cols-2 md:grid-cols-4 gap-4">${stat(fmt(r.works),t("total_works"))}${stat(fmt(r.authors),t("contributors"))}${stat(`${r.first_year??"–"}–${r.last_year??"–"}`,t("years"))}${r.arabic_share!=null?stat(Math.round(r.arabic_share)+"%",t("arabic_share")):""}</div></div>
+  <div class="grid lg:grid-cols-2 gap-6 mt-6">
+    <div class="card p-5 md:p-6"><div class="flex items-center justify-between gap-3"><h4 class="text-[17px] md:text-[18px] font-semibold">${t("completeness")}</h4><span class="text-[12px] text-mute inline-flex items-center gap-1.5"><i class="inline-block w-0.5 h-3.5 bg-ink"></i>${t("avg")}</span></div>
+      <div class="mt-4 flex flex-col gap-4">${Q.map(([q,l])=>{const v=r[q],low=v!=null&&v<J.avg[q];return `<div data-tip="${t(l)}: ${v==null?"–":v.toFixed(1)+"%"} · ${t("avg")} ${J.avg[q].toFixed(1)}%">
+        <div class="flex items-center justify-between text-[13px]"><span class="font-semibold">${t(l)}</span><span><b class="${low?"text-bad":"text-good"}" dir="ltr">${v==null?"–":v.toFixed(1)+"%"}</b> <span class="text-mute">(${t("avg")} <span dir="ltr">${J.avg[q].toFixed(1)}%</span>)</span></span></div>
+        <div class="qbar mt-1.5"><i class="${low?"bg-accent":"bg-good"}" style="width:${v||0}%"></i><u style="inset-inline-start:${J.avg[q]}%"></u></div></div>`}).join("")}</div></div>
+    <div class="card p-5 md:p-6"><h4 class="text-[17px] md:text-[18px] font-semibold flex items-center gap-2">${ic("lightbulb","w-5 h-5 text-warn")}${t("adv_h")}</h4>
+      <ul class="mt-4 flex flex-col gap-3">${(adv.length?adv:[t("adv_ok")]).map(x=>`<li class="flex gap-2 text-[14px] leading-[22px] text-mute">${ic(adv.length?"circle-check":"circle-check","w-5 h-5 shrink-0 "+(adv.length?"text-accent":"text-good"))}<span>${esc(x)}</span></li>`).join("")}</ul></div>
+  </div>
+  <h4 class="mt-8 text-[18px] md:text-[22px] font-bold">${t("similar")}</h4>
+  <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-4">${sims.slice(0,8).map(([j,c])=>`<button type="button" class="card p-4 text-start hover:border-accent transition-colors" data-card="${j}"><b class="block text-[14px] font-semibold leading-snug">${esc(J.rows[j].name)}</b>
+    <span class="mt-2 flex items-center justify-between text-[12px] text-mute"><span><span dir="ltr">${fmt(J.rows[j].works)}</span> ${t("works")}</span><span>${t("sim")} <b dir="ltr" class="text-ink">${c.toFixed(2)}</b></span></span></button>`).join("")}</div>`;
 }
+function showCard(i){if(!J)return;cardId=J.rows[i].id;$("cbox").innerHTML=cardHTML(i)}
+function openCard(i){if(!J)return;showCard(i);
+  if(isMobile()){$("sheetBody").innerHTML=cardHTML(i).replace('id="sheetTitle"','');$("sheetBody").querySelector("h3")?.setAttribute("id","sheetTitle");const s=$("sheet");s.hidden=false;requestAnimationFrame(()=>s.classList.add("open"));document.body.style.overflow="hidden"}
+  else $("journal").scrollIntoView({behavior:"smooth"})}
+function closeSheet(){const s=$("sheet");if(s.hidden)return;s.classList.remove("open");document.body.style.overflow="";setTimeout(()=>s.hidden=true,220)}
+$("sheet").addEventListener("click",e=>{if(e.target.closest("[data-close]"))closeSheet()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
 
-/* ---------- language and model switching ---------- */
+/* ---------- active section in nav ---------- */
+const navEls=[...document.querySelectorAll("[data-nav]")];
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;let id=e.target.id;if(id==="recommend"&&state.tab==="n")id="new";navEls.forEach(a=>a.classList.toggle("active",a.dataset.nav===id))}),{rootMargin:"-45% 0px -50% 0px"});
+["top","recommend","journal","study","method"].forEach(id=>io.observe($(id)));
+
+/* ---------- language, theme and model switching ---------- */
 function applyLang(){
   document.documentElement.lang=L;document.documentElement.dir=L==="ar"?"rtl":"ltr";
   document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));
   document.querySelectorAll("[data-tp]").forEach(e=>e.placeholder=t(e.dataset.tp));
-  $("langLabel").textContent=t("lang_label");document.title=L==="ar"?"بوصلة المجلات العربية":"Arabic Journal Compass";
-  $("modDesc").textContent=t(M==="A"?"descA":"descB");
+  $("langLabel").textContent=t("lang_label");$("theme").setAttribute("aria-label",t("theme"));
+  document.title=L==="ar"?"سَنَد | Sanad Scholar — ترشيح مجلات مبني على الأدلة":"Sanad Scholar | سَنَد — Evidence-based journal recommendations";
+  $("modDesc").textContent=t(M==="A"?"descA":"descB").replace("{B}",WIDER.recall);
   renderCharts();renderKey();refresh();
 }
-$("lang").addEventListener("click",()=>{L=L==="ar"?"en":"ar";try{localStorage.setItem("ajc-lang",L)}catch(e){}applyLang()});
-function refresh(){if(!J)return;if(cardId!=null&&J.byId.has(cardId))showCard(J.byId.get(cardId));runAuthor();if(state.n.length)runNew();drawAll()}
+$("lang").addEventListener("click",()=>{L=L==="ar"?"en":"ar";try{localStorage.setItem("sanad-lang",L)}catch(e){}applyLang()});
+$("theme").addEventListener("click",()=>{const d=document.documentElement.classList.toggle("dark");try{localStorage.setItem("sanad-theme",d?"dark":"light")}catch(e){}});
+function refresh(){if(!J)return;if(cardId!=null&&J.byId.has(cardId))showCard(J.byId.get(cardId));if(state.tab==="a")runAuthor();else runNew();drawAll()}
 async function setModel(key){
   M=key;$("mA").classList.toggle("on",key==="A");$("mB").classList.toggle("on",key==="B");
   $("modDesc").textContent=t("loadingModel");
   try{J=await loadModel(key)}catch(e){$("modDesc").textContent="Could not load the model: "+e.message;return}
-  $("modDesc").textContent=t(key==="A"?"descA":"descB");
-  const f=MODELS[key].fig;$("figJ").textContent=f[0];$("figR").textContent=f[1];$("figX").textContent=f[2];
+  $("modDesc").textContent=t(key==="A"?"descA":"descB").replace("{B}",WIDER.recall);
   try{localStorage.setItem("ajc-model",key)}catch(e){}
-  renderKey();refresh();if(!state.n.length&&cardId==null)$("cbox").innerHTML=`<div class="empty" style="margin-top:20px">${t("empty3")}</div>`;
+  renderKey();runNew();refresh();if(cardId==null||!J.byId.has(cardId))$("cbox").innerHTML=`<div class="empty">${t("empty3")}</div>`;
 }
 $("mA").addEventListener("click",()=>setModel("A"));$("mB").addEventListener("click",()=>setModel("B"));
 
 try{const s=JSON.parse(localStorage.getItem("ajc-new2")||"[]");if(Array.isArray(s))state.n=s}catch(e){}
+try{const a=JSON.parse(localStorage.getItem("sanad-author")||"null");if(a&&a.d){state.a=a;$("aq").value=a.name}}catch(e){}
 let start="A";try{start=localStorage.getItem("ajc-model")||"A"}catch(e){}
 applyLang();setModel(start);
 }
