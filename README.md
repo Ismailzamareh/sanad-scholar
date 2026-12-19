@@ -12,7 +12,9 @@ Live: https://ismailzamareh.github.io/arabic-journal-compass/
 | File | Content |
 |---|---|
 | `index.html` | the whole app (HTML, CSS, JavaScript) |
-| `data/*.json` | exported by notebook `10_web_export.ipynb` |
+| `data/*.json` | study model (Arabic-language journals), exported by notebook `10_web_export.ipynb` |
+| `data_all/*.json` | wider model: 41,123 journals in any language used by authors at Arab institutions (ALS with the `implicit` library) |
+| `dir/` | searchable author directory: `n_*.json` name index split by name prefix, `c*.json` histories in blocks of 2,000 authors |
 | `manifest.webmanifest`, `sw.js`, `icons/` | installable app and offline cache |
 
 ## Run locally

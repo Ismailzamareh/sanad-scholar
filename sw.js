@@ -1,6 +1,6 @@
 // Service worker: keeps the app and its data on the device after the first visit, so it opens offline.
-const CACHE = "ajc-v1";
-const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png",
+const CACHE = "ajc-v2";
+const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/pau_logo.png", "./dir/meta.json",
               "./data/journals.json", "./data/factors.json", "./data/model.json"];
 
 self.addEventListener("install", e => {
